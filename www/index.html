@@ -251,6 +251,15 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .navrow{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 12px}
 .navrow .navbtn{padding:9px 12px}
 .navrow .navbtn.alt{background:var(--soft);color:var(--ink)}
+.thm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 2px}
+.thm button{border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted);padding:4px 0;border-radius:10px}
+.thm button i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50% 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.thm button.on{color:var(--ink);font-weight:700}
+.thm button.on i{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.thm-mode{display:flex;width:100%;margin:2px 0 6px}.thm-mode button{flex:1;padding:0 8px}
+.acc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px}
+.acc-row input[type=color]{width:38px;height:30px;border:0;padding:0;background:none;cursor:pointer}
+.acc-row .link{font-size:12px}
 .opt-btn{width:100%;text-align:left;border:0;background:none;padding:8px 6px;border-radius:10px;cursor:pointer;font-weight:500}
 .opt-btn:hover{background:var(--soft)}
 .group>textarea.mono{font:12px/1.4 ui-monospace,monospace;border-top:0}
@@ -308,6 +317,43 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
   :root{--H:46px}
 }
 </style>
+<script>
+/* Farbdesigns: Hell/Dunkel je Schema, eigene Akzentfarbe. Läuft vor dem ersten Zeichnen. */
+(function(){
+  const K=["bg","panel","ink","muted","line","soft","accent","accent-soft"];
+  const T={
+    terra:{n:"Terrakotta",l:"#F5EFE6 #FFFCF6 #221C16 #7D7366 #E6DCCD #EEE6D8 #D4552C #F7DED2",d:"#15120F #1F1A15 #F3ECE1 #A3977F #332B22 #2A231C #F07A4D #3D261B"},
+    ozean:{n:"Ozean",l:"#EEF3F6 #FAFCFD #14212B #66788A #D6E0E7 #E2EAF0 #1F7AA8 #D3E7F2",d:"#0E1419 #151D24 #E6EEF3 #8597A6 #24313B #1C2730 #4FA9D6 #173040"},
+    wald:{n:"Wald",l:"#EFF2EA #FBFCF8 #1B2219 #6D7765 #DAE0D1 #E4E9DC #3F7D4E #D6E8D6",d:"#10140F #171C15 #E8EEE3 #8D9A86 #263024 #1E261C #6FBF82 #1F3424"},
+    lavendel:{n:"Lavendel",l:"#F3F0F7 #FDFBFF #221B2C #786F86 #E1DAEA #E9E3F1 #7B52C7 #E6DCF7",d:"#14111A #1C1824 #EEE8F5 #9C92AB #2E2738 #251F2E #A585E8 #2E2442"},
+    beere:{n:"Beere",l:"#F7EFF1 #FFFBFC #2A171C #84676E #EBD9DE #F1E2E6 #C2335F #F6D6E0",d:"#180F12 #21161A #F5E8EC #A98F96 #36242A #2C1D22 #E8678F #401E2A"},
+    schiefer:{n:"Schiefer",l:"#F1F1F0 #FCFCFB #1C1C1B #73726E #DEDDDA #E8E7E4 #3B4A5A #DCE1E6",d:"#121212 #1A1A1A #EDEDEC #9A9A97 #2C2C2B #232322 #8FA3B8 #25303B"},
+    sand:{n:"Sand",l:"#F7F3EA #FFFDF8 #26211A #7F7563 #E7DFCF #EFE8DA #A8742A #F1E2C6",d:"#14120E #1C1914 #F1EBDF #A39780 #302A21 #27221B #D9A55A #3A2E1B"}
+  };
+  const mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+  function get(){try{return Object.assign({mode:"auto",theme:"terra",accent:""},JSON.parse(localStorage.getItem("tagwerk:theme")||"{}"));}catch(e){return {mode:"auto",theme:"terra",accent:""};}}
+  function apply(cfg){
+    cfg=cfg||get();
+    const dark=cfg.mode==="dark"||(cfg.mode==="auto"&&mq&&mq.matches);
+    const th=T[cfg.theme]||T.terra,vals=(dark?th.d:th.l).split(" ");
+    const st=document.documentElement.style;
+    K.forEach((k,i)=>st.setProperty("--"+k,vals[i]));
+    if(/^#[0-9a-f]{6}$/i.test(cfg.accent||"")){
+      st.setProperty("--accent",cfg.accent);
+      st.setProperty("--accent-soft",`color-mix(in srgb, ${cfg.accent} ${dark?22:20}%, ${vals[1]})`);
+    }
+    st.setProperty("--shadow",dark?"0 18px 50px rgba(0,0,0,.5)":"0 18px 50px rgba(40,30,20,.16)");
+    st.colorScheme=dark?"dark":"light";
+    document.documentElement.dataset.mode=dark?"dark":"light";
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content",vals[0]));
+    try{const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SystemBars;
+      if(P&&P.setStyle)P.setStyle({style:cfg.mode==="auto"?"DEFAULT":(dark?"DARK":"LIGHT")}).catch(()=>{});}catch(e){}
+  }
+  if(mq&&mq.addEventListener)mq.addEventListener("change",()=>apply());
+  window.TW_THEME={themes:T,get,apply,set(c){const n=Object.assign(get(),c);try{localStorage.setItem("tagwerk:theme",JSON.stringify(n));}catch(e){}apply(n);return n;}};
+  apply();
+})();
+</script>
 </head>
 <body>
 <div class="app">
@@ -323,6 +369,12 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
     </div>
     <div id="devsec"></div>
     <div id="notifsec"></div>
+    <div class="sec" data-sec="design">
+      <div class="side-title">Design</div>
+      <div class="seg thm-mode" id="thm-mode"><button data-m="auto">Automatisch</button><button data-m="light">Hell</button><button data-m="dark">Dunkel</button></div>
+      <div class="thm" id="thm-list"></div>
+      <div class="acc-row"><span>Eigene Akzentfarbe</span><span style="display:flex;align-items:center;gap:6px"><button class="link" id="acc-reset" type="button" hidden>Zurücksetzen</button><input type="color" id="acc-pick" aria-label="Eigene Akzentfarbe"></span></div>
+    </div>
     <div class="sec" data-sec="opt">
       <div class="side-title">Optionen</div>
       <label class="opt"><span>Feiertage (Deutschland)</span><input type="checkbox" class="switch" id="opt-hol"></label>
@@ -1901,8 +1953,26 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&isNative())notifCheckPerm(false).then(()=>{_wgSig="";render();});});
 
+/* ---------- Farbdesigns ---------- */
+function renderTheme(){
+  const TT=window.TW_THEME;if(!TT)return;const cfg=TT.get();
+  $("#thm-mode").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===cfg.mode));
+  $("#thm-list").innerHTML=Object.entries(TT.themes).map(([k,t])=>{const l=t.l.split(" "),d=t.d.split(" ");
+    return `<button type="button" data-t="${k}" class="${k===cfg.theme?"on":""}" aria-pressed="${k===cfg.theme}"><i style="--a:${l[6]};--b:${d[0]}"></i>${esc(t.n)}</button>`;}).join("");
+  const th=TT.themes[cfg.theme]||TT.themes.terra;
+  const dk=document.documentElement.dataset.mode==="dark";
+  $("#acc-pick").value=cfg.accent||(dk?th.d:th.l).split(" ")[6];
+  $("#acc-reset").hidden=!cfg.accent;
+}
+$("#thm-mode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;TW_THEME.set({mode:b.dataset.m});renderTheme();});
+window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(renderTheme,0));
+$("#thm-list").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;TW_THEME.set({theme:b.dataset.t,accent:""});renderTheme();});
+$("#acc-pick").addEventListener("input",e=>{TW_THEME.set({accent:e.target.value});$("#acc-reset").hidden=false;});
+$("#acc-reset").addEventListener("click",()=>{TW_THEME.set({accent:""});renderTheme();});
+renderTheme();TW_THEME.apply();
+
 /* ---------- Ein-/ausklappbare Bereiche der Seitenleiste ---------- */
-state.secs=Object.assign({notif:true,opt:true},lsGet("tagwerk:secs")||{});
+state.secs=Object.assign({notif:true,opt:true,design:true},lsGet("tagwerk:secs")||{});
 function applySecs(){
   document.querySelectorAll("#side .sec[data-sec]").forEach(el=>{
     const c=!!state.secs[el.dataset.sec];
