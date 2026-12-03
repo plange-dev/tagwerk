@@ -28,6 +28,12 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.ActivityCallback;
+
+import android.app.Activity;
+import android.database.Cursor;
+import android.provider.ContactsContract;
+import androidx.activity.result.ActivityResult;
 
 /** Widget-Daten und Hilfen rund um Benachrichtigungen. */
 @CapacitorPlugin(name = "TagwerkWidget")
@@ -177,4 +183,55 @@ public class TagwerkWidgetPlugin extends Plugin {
             call.reject("Einstellungen konnten nicht geöffnet werden", e);
         }
     }
+
+    /**
+     * Öffnet die Kontaktauswahl des Systems, gefiltert auf Postadressen.
+     * Braucht keine Kontakte-Berechtigung: Android gibt nur die gewählte Adresse frei.
+     */
+    @PluginMethod
+    public void pickAddress(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.StructuredPostal.CONTENT_URI);
+        try {
+            startActivityForResult(call, i, "pickAddressResult");
+        } catch (Exception e) {
+            call.reject("Keine Kontakte-App gefunden", e);
+        }
+    }
+
+    @ActivityCallback
+    private void pickAddressResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        JSObject ret = new JSObject();
+        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null || result.getData().getData() == null) {
+            ret.put("cancelled", true);
+            call.resolve(ret);
+            return;
+        }
+        Uri uri = result.getData().getData();
+        String[] cols = {
+                ContactsContract.CommonDataKinds.StructuredPostal.DISPLAY_NAME,
+                ContactsContract.CommonDataKinds.StructuredPostal.FORMATTED_ADDRESS,
+                ContactsContract.CommonDataKinds.StructuredPostal.STREET,
+                ContactsContract.CommonDataKinds.StructuredPostal.POSTCODE,
+                ContactsContract.CommonDataKinds.StructuredPostal.CITY,
+                ContactsContract.CommonDataKinds.StructuredPostal.COUNTRY
+        };
+        try (Cursor c = getContext().getContentResolver().query(uri, cols, null, null, null)) {
+            if (c == null || !c.moveToFirst()) {
+                call.reject("Adresse konnte nicht gelesen werden");
+                return;
+            }
+            ret.put("name", nz(c.getString(0)));
+            ret.put("formatted", nz(c.getString(1)));
+            ret.put("street", nz(c.getString(2)));
+            ret.put("postcode", nz(c.getString(3)));
+            ret.put("city", nz(c.getString(4)));
+            ret.put("country", nz(c.getString(5)));
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Adresse konnte nicht gelesen werden", e);
+        }
+    }
+
+    private static String nz(String s) { return s == null ? "" : s.trim(); }
 }

@@ -245,6 +245,9 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .navbtn svg{flex:none}
 .agenda-item{grid-template-columns:62px 4px 1fr auto}
 .agenda-item .navbtn{align-self:center;padding:8px}
+.locrow{display:flex;align-items:center}
+.locrow input{flex:1;min-width:0;border:0;background:none;padding:13px 14px;outline:none}
+.locpick{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-right:6px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);cursor:pointer}
 .navrow{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 12px}
 .navrow .navbtn{padding:9px 12px}
 .navrow .navbtn.alt{background:var(--soft);color:var(--ink)}
@@ -392,6 +395,32 @@ const fmtDayLong=d=>`${WD_LONG[wdIndex(d)]}, ${d.getDate()}. ${MONTHS[d.getMonth
 const uid=()=>"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const isAndroid=()=>/android/i.test(navigator.userAgent);
+/* Adresse aus Kontakten: nativ über die Kontaktauswahl von Android,
+   im Browser über die Contact Picker API (nur Chrome auf Android). */
+const webContacts=()=>!isNative()&&navigator.contacts&&typeof navigator.contacts.select==="function";
+const canPickContact=()=>(isNative()&&isAndroid())||!!webContacts();
+function fmtAddr(a){
+  const street=(a.street||"").replace(/\s*\n\s*/g,", ").trim();
+  const place=[a.postcode,a.city].filter(Boolean).join(" ").trim();
+  const ctry=(a.country||"").trim();
+  let out=[street,place].filter(Boolean).join(", ");
+  if(!out&&a.formatted)out=a.formatted.split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean).join(", ");
+  if(ctry&&!/^(de|deu|deutschland|germany)$/i.test(ctry)&&!out.includes(ctry))out+=(out?", ":"")+ctry;
+  return out.replace(/,\s*(Deutschland|Germany)$/i,"");
+}
+async function pickContactAddress(){
+  if(isNative()){
+    const P=nativePlugin("TagwerkWidget");
+    if(!P||!P.pickAddress)throw new Error("Bitte die App aktualisieren");
+    const r=await P.pickAddress();
+    if(!r||r.cancelled)return null;
+    return {name:r.name||"",address:fmtAddr(r)};
+  }
+  const sel=await navigator.contacts.select(["name","address"],{multiple:false});
+  const c=sel&&sel[0];if(!c)return null;
+  const a=(c.address||[])[0];if(!a)return {name:(c.name||[])[0]||"",address:""};
+  return {name:(c.name||[])[0]||"",address:fmtAddr({street:(a.addressLine||[]).join(", "),postcode:a.postalCode,city:a.city,country:a.country})};
+}
 /* Native Plugins: Die App stellt sie unter Capacitor.Plugins bereit (ohne @capacitor/core gibt es kein registerPlugin) */
 function nativePlugin(name){
   const C=window.Capacitor;
@@ -790,7 +819,7 @@ function openEditor(id,opts={}){
       <div class="row" id="r-until"><span>Endet am</span><input type="date" id="f-until"></div>
       <div id="r-remind"><div class="row"><span>Erinnerungen</span><span class="rsum" id="f-rsum"></span></div><div class="rsel" id="f-remind"></div><p class="hint" id="f-travelinfo" style="display:none;margin:0 14px 12px"></p></div>
     </div>
-    <div class="group"><input id="f-loc" placeholder="Ort oder Adresse – z. B. Hauptstraße 5, 10115 Berlin" maxlength="200" autocomplete="street-address"><div class="navrow" id="f-nav"></div><textarea id="f-notes" placeholder="Notizen" rows="3" maxlength="5000"></textarea></div>
+    <div class="group"><div class="locrow"><input id="f-loc" placeholder="Ort oder Adresse – z. B. Hauptstraße 5, 10115 Berlin" maxlength="200" autocomplete="street-address">${canPickContact()?`<button type="button" class="locpick" id="f-contact" title="Adresse aus Kontakten" aria-label="Adresse aus Kontakten einfügen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></button>`:""}</div><div class="navrow" id="f-nav"></div><textarea id="f-notes" placeholder="Notizen" rows="3" maxlength="5000"></textarea></div>
     ${lockSeries?`<p class="hint">Serie aus ${isNative()?"deinem Handy-Kalender":"Google Kalender"}: Titel, Ort und Notizen gelten für die ganze Serie. Datum und Wiederholung änderst du ${isNative()?"in der Kalender-App deines Kontos":"direkt in Google Kalender"}.</p>`:old&&rep!=="none"?`<p class="hint">Änderungen gelten für die ganze Serie.</p>`:""}
     ${old&&old.device?`<p class="hint">${old.src.mark()}Wird mit „${esc(calOf(old.cal).name)}“ synchronisiert.${old.src.key==="dev"&&isNative()&&!state.notif.devToo?" Die Erinnerung zeigt die Kalender-App des Kontos an (z. B. Google Kalender).":""}</p>`:""}
     ${old?`<button type="button" class="danger" id="f-del">Termin löschen</button>`:""}
@@ -852,6 +881,17 @@ function openEditor(id,opts={}){
   };
   const navSync=()=>{const l=f("f-loc").value.trim();f("f-nav").style.display=l?"":"none";f("f-nav").innerHTML=l?navBtn(l)+(isNative()&&isAndroid()?`<a class="navbtn alt" href="${esc(geoUrl(l))}" data-act="nav">Andere Navi-App</a>`:""):"";};
   navSync();f("f-loc").addEventListener("input",()=>{navSync();travelInfo();});
+  const cb=modal.querySelector("#f-contact");
+  if(cb)cb.onclick=async()=>{
+    try{
+      const r=await pickContactAddress();
+      if(!r)return;
+      if(!r.address){toast(r.name?`${r.name} hat keine Adresse gespeichert`:"Keine Adresse gefunden");return;}
+      const L=f("f-loc");L.value=r.address.slice(0,200);
+      L.dispatchEvent(new Event("input",{bubbles:true}));
+      toast(r.name?`Adresse von ${r.name} übernommen`:"Adresse übernommen");
+    }catch(e){toast("Kontakte nicht verfügbar: "+(e&&e.message||e));}
+  };
   sync();
   f("f-allday").onchange=()=>{if(!f("f-allday").checked&&f("f-st").value==="00:00"){f("f-st").value="09:00";f("f-et").value="10:00";}sync();};
   f("f-rep").onchange=sync;f("f-cal").onchange=sync;
