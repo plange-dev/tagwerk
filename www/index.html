@@ -169,6 +169,8 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .chip.tchip i{border-radius:50%;background:transparent!important;border:1.5px solid var(--c)}
 .dots i.tk{background:transparent!important;border:1.5px solid var(--c);box-sizing:border-box}
 .hint.warn{color:#D9443F}
+.tkinfo{margin:18px 4px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.tkinfo p{margin:6px 0 12px;color:var(--muted);font-size:13.5px}
 /* Time grid */
 .tg{margin:0 20px 90px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
 .tg-head{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}
@@ -1785,8 +1787,18 @@ const DavCal=(()=>{
     if(r.status===412)throw new Error("Die Aufgabe wurde inzwischen woanders geändert – bitte aktualisieren.");
     if(r.status>=300&&r.status!==404&&r.status!==410)throw new Error("Löschen fehlgeschlagen (HTTP "+r.status+").");
   }
+  async function makeCalendar(name,comps){
+    const slug=(name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"liste")+"-"+Math.random().toString(36).slice(2,6);
+    const url=cred.home+slug+"/";
+    const body=`<?xml version="1.0" encoding="utf-8"?><c:mkcalendar xmlns:d="DAV:" xmlns:c="${NS.c}" xmlns:a="${NS.a}"><d:set><d:prop><d:displayname>${name.replace(/[<&>]/g,"")}</d:displayname><a:calendar-color>#D4552C</a:calendar-color><c:supported-calendar-component-set>${comps.map(c=>`<c:comp name="${c}"/>`).join("")}</c:supported-calendar-component-set></d:prop></d:set></c:mkcalendar>`;
+    const r=await http("MKCALENDAR",url,{headers:{"Content-Type":"application/xml; charset=utf-8"},body});
+    if(r.status===401)throw authErr();
+    if(r.status===403||r.status===405)throw new Error("Der Server erlaubt das Anlegen von Listen nicht (HTTP "+r.status+"). Lege in Nextcloud unter Aufgaben oder Kalender eine Liste mit Aufgaben an.");
+    if(r.status<200||r.status>=300)throw new Error("Anlegen fehlgeschlagen (HTTP "+r.status+").");
+    return {id:url};
+  }
   return {
-    listTasks,saveTask,deleteTask,
+    listTasks,saveTask,deleteTask,makeCalendar,
     connect,listCalendars,listEventsInRange,createEvent,modifyEvent,deleteEvent,
     configured:()=>!!(cred&&cred.home),creds:()=>cred,accountName:()=>cred&&cred.account||"",
     forget:()=>{cred=null;objs.clear();lsSet("tagwerk:davcred",null);},
@@ -2063,7 +2075,9 @@ function renderTasks(){
   }
   if(!any)h+=`<div class="empty" style="padding:30px 4px">Keine offenen Aufgaben. 🎉<br>Tippe auf „+ Aufgabe“ oder schreib oben z. B. „Freitag Steuer abgeben“.</div>`;
   if(!(SOURCES.dav.st.enabled&&SOURCES.dav.P()))h+=`<p class="hint" style="margin:18px 4px">Aufgaben werden auf diesem Gerät gespeichert. Mit einem CalDAV-Konto (z. B. Nextcloud) synchronisieren sie sich mit deinen anderen Geräten und Apps.</p>`;
-  else if(D.loading&&!D.list.length)h+=`<p class="hint" style="margin:18px 4px">Lade Aufgaben aus ${esc(SOURCES.dav.label())}…</p>`;
+  else if(D.loading&&!D.loaded)h+=`<p class="hint" style="margin:18px 4px">Lade Aufgaben aus ${esc(SOURCES.dav.label())}…</p>`;
+  else if(!D.lists.length&&!D.error)h+=`<div class="tkinfo"><b>🌐 ${esc(SOURCES.dav.label())}: keine Aufgabenliste gefunden</b><p>Deine Kalender dort sind nur für Termine eingerichtet – das ist bei Nextcloud oft der Standard. Lege eine Aufgabenliste an, dann synchronisieren sich deine Aufgaben (auch mit Nextcloud Tasks, Thunderbird, Tasks.org).</p><button class="pill" data-act="tmklist">Aufgabenliste „Aufgaben“ anlegen</button></div>`;
+  else if(D.lists.length)h+=`<p class="hint" style="margin:18px 4px">🌐 Synchronisiert mit ${esc(SOURCES.dav.label())}: ${D.lists.map(l=>esc(l.name)).join(", ")}${D.loading?" · aktualisiere…":""} · <button class="link" data-act="treload" style="font-size:inherit;padding:0">Aktualisieren</button><br>Neue Aufgaben landen dort, wenn du sie beim Anlegen unter „Liste“ auswählst.</p>`;
   return h+`</div>`;
 }
 /* --- Editor --- */
@@ -3067,6 +3081,8 @@ document.addEventListener("click",e=>{
     case "topen":e.stopPropagation();openTaskEditor(el.dataset.id);break;
     case "tdone":e.stopPropagation();taskToggle(el.dataset.id);break;
     case "ttab":state.taskTab=el.dataset.tab;render();break;
+    case "treload":davTasksLoad(true);render();break;
+    case "tmklist":{el.disabled=true;DavCal.makeCalendar("Aufgaben",["VTODO"]).then(r=>{state.lastTaskList="dav:"+r.id;lsSet("tagwerk:prefs",Object.assign(lsGet("tagwerk:prefs")||{},{lastTaskList:state.lastTaskList}));toast("Aufgabenliste „Aufgaben“ angelegt");return davTasksLoad(true);}).catch(err=>{el.disabled=false;toast(errText(err));});break;}
     case "newallday":openEditor(null,{date:d,allDay:true});break;
     case "slot":{const r=el.getBoundingClientRect();const mins=Math.max(0,Math.min(23*60+30,Math.floor((e.clientY-r.top)/H()*2)*30));state.selected=parseLocal(d);openEditor(null,{date:d,minutes:mins});break;}
     case "togglecal":{if(e.target.closest(".edit"))break;const c=state.cals.find(x=>x.id===el.dataset.id);if(c){c.visible=c.visible===false;saveSettings();}break;}
