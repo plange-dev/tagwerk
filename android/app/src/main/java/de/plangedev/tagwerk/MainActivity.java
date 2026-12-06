@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         // Eigenes Plugin für CalDAV (Nextcloud & Co.)
         registerPlugin(DavHttpPlugin.class);
         registerPlugin(TagwerkWidgetPlugin.class);
+        registerPlugin(UpdatePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

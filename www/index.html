@@ -169,6 +169,9 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .chip.tchip i{border-radius:50%;background:transparent!important;border:1.5px solid var(--c)}
 .dots i.tk{background:transparent!important;border:1.5px solid var(--c);box-sizing:border-box}
 .hint.warn{color:#D9443F}
+.verbadge.upd{background:var(--accent);color:#fff}
+.updnotes{padding:4px 14px 12px;font-size:13.5px}.updnotes b{display:block;margin-bottom:4px}.updnotes div{color:var(--muted);max-height:160px;overflow:auto}
+.updbar{height:8px;margin:6px 14px 0;border-radius:6px;background:var(--soft);overflow:hidden}.updbar i{display:block;height:100%;background:var(--accent);transition:width .2s}
 .tkinfo{margin:18px 4px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
 .tkinfo p{margin:6px 0 12px;color:var(--muted);font-size:13.5px}
 /* Time grid */
@@ -2369,7 +2372,7 @@ document.addEventListener("change",e=>{
   if((N.remind||N.daily)&&N.perm!=="granted")notifCheckPerm("force").then(render);
   e.target.blur();render();
 });
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")taskEnsure();if(document.visibilityState==="visible"&&isNative())notifCheckPerm(false).then(()=>{_wgSig="";render();});});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){taskEnsure();if(typeof updAuto==="function"){updAuto();if(state.upd&&state.upd.avail)updInfo().then(updRefresh);}}if(document.visibilityState==="visible"&&isNative())notifCheckPerm(false).then(()=>{_wgSig="";render();});});
 
 /* ---------- Farbdesigns ---------- */
 function renderTheme(){
@@ -2510,7 +2513,7 @@ function verLabel(v){
 function renderVersion(){
   const b=$("#verbtn");if(!b)return;
   const v=state.version,ch=verChannel(v);
-  b.innerHTML=esc(verLabel(v))+(ch?`<span class="verbadge ${v.channel==="main"?"release":"nightly"}">${esc(ch)}</span>`:"");
+  b.innerHTML=esc(verLabel(v))+(ch?`<span class="verbadge ${v.channel==="main"?"release":"nightly"}">${esc(ch)}</span>`:"")+(state.upd&&state.upd.avail?`<span class="verbadge upd">Update ${esc(state.upd.avail.version)}</span>`:"");
 }
 async function loadVersion(){
   try{
@@ -2519,7 +2522,70 @@ async function loadVersion(){
   }catch(e){}
   renderVersion();
   if(typeof _notifHtml!=="undefined"){_notifHtml="";renderNotif();}
+  updAuto();
 }
+/* ---------- App-Update (Android, ohne Play Store) ---------- */
+const UPD_REPO="plange-dev/tagwerk";
+state.upd={avail:null,checking:false,err:null,pct:null,busy:false,canInstall:null,checked:+(lsGet("tagwerk:updcheck")||0)};
+const updPlugin=()=>isNative()?nativePlugin("TagwerkUpdate"):null;
+function verNum(v){const m=String(v||"").match(/(\d+)\.(\d+)\.(\d+)/);return m?[+m[1],+m[2],+m[3]]:null;}
+function verNewer(a,b){a=verNum(a);b=verNum(b);if(!a||!b)return false;for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return false;}
+const updCapable=()=>isNative()&&isAndroid()&&state.version&&state.version.platform!=="web"&&(state.version.channel==="main"||state.version.channel==="nightly");
+function cleanNotes(t){return String(t||"").split(/\r?\n/).filter(l=>!/^(Co-Authored-By|Claude-Session|🤖)/i.test(l.trim())).join("\n").replace(/\*\*Installieren:\*\*[\s\S]*$/,"").trim();}
+async function updCheck(manual){
+  const U=state.upd;
+  if(!updCapable()){if(manual)toast("Updates gibt es hier für die Android-App. Die PC-Version ist nach dem Neuladen immer aktuell.");return;}
+  if(U.checking)return;
+  U.checking=true;U.err=null;updRefresh();
+  try{
+    const r=await fetch(`https://api.github.com/repos/${UPD_REPO}/releases?per_page=30`,{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"});
+    if(!r.ok)throw new Error(r.status===403?"GitHub begrenzt gerade die Abfragen – bitte später erneut versuchen.":"GitHub antwortet mit HTTP "+r.status);
+    const list=await r.json(),ch=state.version.channel;
+    const cand=(Array.isArray(list)?list:[]).filter(x=>!x.draft&&(ch==="main"?(!x.prerelease&&/^v\d/.test(x.tag_name)):/^nightly-/.test(x.tag_name)))
+      .map(x=>({version:(String(x.tag_name).match(/\d+\.\d+\.\d+/)||[""])[0],notes:cleanNotes(x.body),date:x.published_at,asset:(x.assets||[]).find(a=>/\.apk$/i.test(a.name))}))
+      .filter(x=>x.version&&x.asset).sort((a,b)=>verNewer(a.version,b.version)?-1:verNewer(b.version,a.version)?1:0);
+    const best=cand[0];
+    U.avail=best&&verNewer(best.version,state.version.version)?{version:best.version,notes:best.notes,date:best.date,url:best.asset.browser_download_url,size:best.asset.size}:null;
+    U.checked=Date.now();lsSet("tagwerk:updcheck",U.checked);
+    if(manual&&!U.avail)toast("Tagwerk ist auf dem neuesten Stand.");
+    if(!manual&&U.avail&&lsGet("tagwerk:updseen")!==U.avail.version){lsSet("tagwerk:updseen",U.avail.version);toast(`Update auf ${U.avail.version} verfügbar`,{label:"Ansehen",fn:openVersion});}
+  }catch(e){U.err=errText(e);if(manual)toast("Update-Prüfung fehlgeschlagen: "+U.err);}
+  U.checking=false;renderVersion();updRefresh();
+}
+function updAuto(){if(!updCapable())return;if(!state.upd._first){state.upd._first=1;updCheck(false);return;}if(Date.now()-state.upd.checked>6*3600e3)updCheck(false);}
+async function updInfo(){const P=updPlugin();if(!P||!P.info)return null;try{const i=await P.info();state.upd.canInstall=!!i.canInstall;return i;}catch(e){return null;}}
+async function updInstall(){
+  const U=state.upd,P=updPlugin();
+  if(!U.avail)return;
+  if(!P||!P.downloadAndInstall){toast("Diese App-Version kann sich noch nicht selbst aktualisieren – bitte die neue APK einmal von Hand installieren.");return;}
+  await updInfo();
+  if(U.canInstall===false){updRefresh();return;}
+  U.busy=true;U.pct=0;U.err=null;updRefresh();
+  let L=null;try{L=await P.addListener("progress",e=>{U.pct=e&&e.pct>=0?e.pct:null;updRefresh();});}catch(e){}
+  try{await P.downloadAndInstall({url:U.avail.url,version:U.avail.version});U.pct=100;}
+  catch(e){if(e&&e.code==="NOT_ALLOWED")U.canInstall=false;else{U.err=errText(e);toast("Update fehlgeschlagen: "+U.err);}}
+  try{if(L&&L.remove)L.remove();}catch(e){}
+  U.busy=false;updRefresh();
+}
+function fmtSize(b){return b>1048576?(b/1048576).toFixed(1).replace(".",",")+" MB":Math.round(b/1024)+" KB";}
+function updHtml(){
+  const U=state.upd,v=state.version;
+  if(!updCapable())return isNative()?"":`<p class="hint">Die PC-/Web-Version aktualisiert sich von selbst – einfach neu laden.</p>`;
+  let h=`<div class="group"><div class="row"><span>Updates</span><span style="color:var(--muted);text-align:right">${U.checking?"Suche…":U.avail?`<b style="color:var(--accent)">${esc(U.avail.version)} verfügbar</b>`:U.checked?"Aktuell":"–"}</span></div>`;
+  if(U.avail){
+    const d=U.avail.date?new Date(U.avail.date):null;
+    if(U.avail.notes)h+=`<div class="updnotes"><b>Neu in ${esc(U.avail.version)}${d&&!isNaN(d)?` · ${d.getDate()}. ${MON_SHORT[d.getMonth()]}`:""}</b><div>${esc(U.avail.notes).replace(/\n/g,"<br>")}</div></div>`;
+    if(U.canInstall===false)h+=`<p class="hint" style="margin:0 14px 10px">Android muss Tagwerk einmalig erlauben, Updates zu installieren: „Einstellungen öffnen“ → „Dieser Quelle vertrauen“ einschalten → zurück zu Tagwerk.</p><div class="choice" style="margin:0 10px 10px"><button data-act="updallow">Einstellungen öffnen</button></div>`;
+    else if(U.busy)h+=`<div class="updbar"><i style="width:${U.pct==null?30:U.pct}%"></i></div><p class="hint" style="margin:4px 14px 12px">${U.pct==null?"Lade herunter…":U.pct>=100?"Installation wird gestartet…":"Lade herunter… "+U.pct+" %"}</p>`;
+    else h+=`<div class="choice" style="margin:4px 10px 10px"><button data-act="updinstall" style="color:var(--accent);font-weight:700">Jetzt installieren${U.avail.size?" ("+fmtSize(U.avail.size)+")":""}</button></div>`;
+  }
+  h+=`</div>`;
+  if(U.err)h+=`<p class="hint warn">${esc(U.err)}</p>`;
+  h+=`<div class="choice"><button data-act="updcheck" ${U.checking?"disabled":""}>Nach Updates suchen</button></div>`;
+  h+=`<p class="hint">Tagwerk prüft beim Start und danach alle 6 Stunden automatisch auf neue ${v.channel==="nightly"?"Nightly-Testversionen":"Releases"}. Deine Daten bleiben beim Update erhalten.</p>`;
+  return h;
+}
+function updRefresh(){const el=document.getElementById("updsec");if(el)el.innerHTML=updHtml();renderVersion();}
 function openVersion(){
   const v=state.version;
   const d=v&&v.date?new Date(v.date):null;
@@ -2533,7 +2599,8 @@ function openVersion(){
       ${row("Erstellt",esc(when))}
       ${row("Code-Stand",v?`<code>${esc(v.commit)}</code>`:"–")}
     </div>
-    <p class="hint">${v&&v.channel==="nightly"?"Du nutzt eine Testversion aus dem Branch „nightly“. Die stabile Version findest du unter Releases.":"Neue Versionen findest du unter Releases."}<br><a href="https://github.com/plange-dev/tagwerk/releases" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">github.com/plange-dev/tagwerk/releases</a></p>
+    <div id="updsec">${updHtml()}</div>
+    <p class="hint" style="margin-top:14px">${v&&v.channel==="nightly"?"Du nutzt eine Testversion aus dem Branch „nightly“. Die stabile Version findest du unter Releases.":"Neue Versionen findest du unter Releases."}<br><a href="https://github.com/plange-dev/tagwerk/releases" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">github.com/plange-dev/tagwerk/releases</a></p>
   </div>`);
 }
 
@@ -3053,7 +3120,10 @@ document.addEventListener("click",e=>{
     case "nav":e.stopPropagation();break;
     case "import":document.body.classList.remove("drawer");openImport();break;
     case "export":document.body.classList.remove("drawer");openExport();break;
-    case "version":document.body.classList.remove("drawer");openVersion();break;
+    case "version":document.body.classList.remove("drawer");openVersion();if(updCapable()){updInfo().then(updRefresh);}break;
+    case "updcheck":updCheck(true);break;
+    case "updinstall":updInstall();break;
+    case "updallow":{const P=updPlugin();if(P&&P.openInstallSettings)P.openInstallSettings().catch(()=>toast("Einstellungen konnten nicht geöffnet werden."));break;}
     case "notifask":notifCheckPerm("force").then(render);break;
     case "notiftest":notifTest(false);break;
     case "deftravel":state.notif.defTravel=!state.notif.defTravel;el.classList.toggle("on",state.notif.defTravel);el.blur();notifSave();_planSig="";render();break;

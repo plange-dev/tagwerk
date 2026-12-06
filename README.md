@@ -49,6 +49,7 @@ Eigenständige Kalender-App mit eigenem Design.
   ohne Doppelte; nach CalDAV unverändert (verlustfrei).
 - **Export:** Kalender als .ics-Datei für Google, Outlook, Apple, Nextcloud u. a. – auf Android teilen
   (Gmail, Drive, Nextcloud …) oder in „Download/Tagwerk“ speichern; oder direkt in ein Konto kopieren.
+- **Updates in der App (Android):** Tagwerk prüft beim Start auf neue Versionen (Release bzw. Nightly) und installiert sie auf Knopfdruck – ohne APK-Suche. Beim ersten Mal muss Android „Dieser Quelle vertrauen“ für Tagwerk erlauben
 - Funktioniert offline; Tagwerk-eigene Termine bleiben auf dem Gerät, Backup über *Optionen*
 
 ## Plattformen

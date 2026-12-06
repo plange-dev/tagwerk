@@ -94,11 +94,40 @@ jobs:
           name: Tagwerk-APK-${{ github.ref_name }}-${{ steps.ver.outputs.version }}
           path: Tagwerk.apk
 
+      # Änderungsnotiz aus der Commit-Nachricht (für die Update-Anzeige in der App)
+      - name: Änderungen zusammenstellen
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          printf '%s\n' "$MSG" | grep -viE '^(Co-Authored-By|Claude-Session)' > notes.md || true
+          printf '\n**Installieren:** `Tagwerk.apk` auf dem Android-Handy herunterladen und öffnen – oder in Tagwerk unter „Version“ → „Jetzt installieren“.\n' >> notes.md
+          cat notes.md
+
       - name: Nightly-Version markieren
         if: github.ref == 'refs/heads/nightly'
         run: |
           git tag "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA"
           git push origin "${{ steps.ver.outputs.tag }}"
+
+      # Nightly als Vorab-Release, damit die App sich selbst aktualisieren kann
+      - name: Als Nightly-Vorabversion veröffentlichen
+        if: github.ref == 'refs/heads/nightly'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: Tagwerk ${{ steps.ver.outputs.version }} (Nightly)
+          body_path: notes.md
+          files: Tagwerk.apk
+          prerelease: true
+          make_latest: false
+
+      - name: Alte Nightly-Vorabversionen aufräumen (die letzten 5 bleiben)
+        if: github.ref == 'refs/heads/nightly'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '[.[] | select(.prerelease and (.tag_name|startswith("nightly-")))] | sort_by(.created_at) | reverse | .[5:] | .[].id' |
+            while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/releases/$id" && echo "gelöscht: $id"; done
 
       - name: Als Release veröffentlichen (nur main)
         if: github.ref == 'refs/heads/main'
@@ -106,8 +135,6 @@ jobs:
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: Tagwerk ${{ steps.ver.outputs.version }}
-          body: |
-            **Installieren:** `Tagwerk.apk` auf dem Android-Handy herunterladen und öffnen.
-            Beim ersten Mal fragt Android, ob du Apps aus dieser Quelle erlauben willst – einmal bestätigen.
+          body_path: notes.md
           files: Tagwerk.apk
           make_latest: true
