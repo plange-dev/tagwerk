@@ -81,6 +81,10 @@ Jeder Push auf `main` baut automatisch eine neue APK (GitHub Actions).
 - **`main`** – stabile Version. Was hier landet, wird automatisch als Release mit
   `Tagwerk.apk` veröffentlicht. Neue Funktionen kommen per Pull Request von `nightly` nach `main`.
 
+## Mitwirkende
+- **Patrick** ([@plange-dev](https://github.com/plange-dev)) – Idee, Konzept und Tests
+- **Claude** (Anthropic) – Umsetzung
+
 ## Google-Anmeldung einrichten (PC/Web)
 1. https://console.cloud.google.com → neues Projekt „Tagwerk“
 2. *APIs & Dienste → Bibliothek* → **Google Calendar API** aktivieren
