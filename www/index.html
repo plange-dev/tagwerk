@@ -1041,6 +1041,54 @@ function askDelete(ev,occDate){
     else{deleteEvent(ev.id);toast("Termin gelöscht",{label:"Rückgängig",fn:()=>saveEvent(backup)});}
   });
 }
+/* Kalender im CalDAV-Konto anlegen, umbenennen, umfärben, löschen */
+function openDavCalEditor(id){
+  const S=SOURCES.dav;
+  const old=id?(S.st.cals.find(c=>c.id===id)||state.dtasks.lists.find(l=>l.id===id)):null;
+  if(id&&!old)return;
+  const isTaskOnly=old&&!S.st.cals.some(c=>c.id===id);
+  let color=old?(old.color||SWATCHES[0]):SWATCHES[(S.st.cals.length*3+6)%SWATCHES.length];
+  if(old&&!SWATCHES.includes(color))color=color.toUpperCase();
+  const sw=SWATCHES.concat(old&&!SWATCHES.map(x=>x.toUpperCase()).includes(color.toUpperCase())?[color]:[]);
+  openModal(`<form class="sheet" id="dcform"><div class="sheet-head"><button type="button" class="link" data-close>Abbrechen</button><h3>${old?(isTaskOnly?"Aufgabenliste bearbeiten":"Kalender bearbeiten"):"Neu im CalDAV-Konto"}</h3><button class="link strong" type="submit" id="dc-go">${old?"Sichern":"Anlegen"}</button></div>
+    <input class="big" id="dc-name" placeholder="Name, z. B. Arbeit" maxlength="60">
+    ${old?"":`<div class="group"><div class="row"><span>Art</span><select id="dc-kind"><option value="both">Termine und Aufgaben</option><option value="events">Nur Termine</option><option value="tasks">Aufgabenliste</option></select></div></div>`}
+    <div class="group"><div class="swatches" id="dc-sw">${sw.map(x=>`<button type="button" style="--c:${x}" data-c="${x}" aria-label="Farbe ${x}"></button>`).join("")}</div></div>
+    <p class="hint">🌐 Wird direkt in „${esc(DavCal.accountName()||"CalDAV")}“ ${old?"geändert":"angelegt"} – und erscheint dort auf allen Geräten.</p>
+    <div class="dev-err" id="dc-err" style="display:none"></div>
+    ${old?`<button type="button" class="danger" id="dc-del">${isTaskOnly?"Aufgabenliste":"Kalender"} löschen</button>`:""}</form>`);
+  const nm=$("#dc-name",modal);nm.value=old?old.name:"";
+  const paint=()=>modal.querySelectorAll("#dc-sw button").forEach(b=>b.classList.toggle("on",b.dataset.c.toUpperCase()===color.toUpperCase()));
+  paint();modal.querySelectorAll("#dc-sw button").forEach(b=>b.onclick=()=>{color=b.dataset.c;paint();});
+  setTimeout(()=>nm.focus(),60);
+  const fail=e=>{const er=$("#dc-err",modal);if(er){er.textContent=errText(e);er.style.display="";}const g=$("#dc-go",modal);if(g){g.disabled=false;g.textContent=old?"Sichern":"Anlegen";}};
+  const after=async msg=>{closeModal();toast(msg);await srcLoadCals(S);state.dtasks.loaded=0;srcReload(S);davTasksLoad(true);};
+  $("#dcform",modal).onsubmit=async ev=>{
+    ev.preventDefault();const name=nm.value.trim();if(!name){nm.focus();return;}
+    const g=$("#dc-go",modal);g.disabled=true;g.textContent="…";
+    try{
+      if(old){await DavCal.updateCalendar(old.rawId||old.id.replace(/^dav:/,""),{name,color});await after(`„${name}“ gespeichert`);}
+      else{
+        const kind=$("#dc-kind",modal).value;
+        const comps=kind==="both"?["VEVENT","VTODO"]:kind==="tasks"?["VTODO"]:["VEVENT"];
+        await DavCal.makeCalendar(name,comps,color);await after(`„${name}“ angelegt`);
+      }
+    }catch(e){fail(e);}
+  };
+  const del=$("#dc-del",modal);
+  if(del)del.onclick=()=>{
+    const n=isTaskOnly?state.dtasks.list.filter(t=>t.cal===old.id).length:null;
+    openModal(`<div class="sheet"><div class="sheet-head"><span></span><h3>„${esc(old.name)}“ löschen?</h3><span></span></div>
+      <p class="hint">${isTaskOnly?"Die Aufgabenliste":"Der Kalender"} wird <b>auf dem Server gelöscht</b> – mit allen ${isTaskOnly?(n+" Aufgaben"):"Terminen und Aufgaben"} darin, auf allen Geräten. Das lässt sich nicht rückgängig machen.</p>
+      <div class="dev-err" id="dc-err" style="display:none"></div>
+      <div class="choice"><button class="red" id="dc-yes">Endgültig löschen</button><button data-close>Abbrechen</button></div></div>`);
+    $("#dc-yes",modal).onclick=async()=>{
+      const b=$("#dc-yes",modal);b.disabled=true;b.textContent="Lösche…";
+      try{await DavCal.deleteCalendar(old.rawId||old.id.replace(/^dav:/,""));delete S.st.show[old.id];srcSavePrefs(S);await after(`„${old.name}“ gelöscht`);}
+      catch(e){b.disabled=false;b.textContent="Endgültig löschen";const er=$("#dc-err",modal);er.textContent=errText(e);er.style.display="";}
+    };
+  };
+}
 function openCalEditor(id){
   const old=id?state.cals.find(c=>c.id===id):null;
   let color=old?old.color:SWATCHES[(state.cals.length*3)%SWATCHES.length];
@@ -1273,11 +1321,16 @@ function devMigrate(){
     srcReload(S);
   };
 }
+const davEditBtn=id=>`<button class="edit" data-act="editdav" data-id="${esc(id)}" aria-label="Kalender bearbeiten"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`;
 function srcCalsHtml(S){
   const d=S.st,nat=isNative();let h="",acc=null;
   for(const c of d.cals){
     if(c.account!==acc){acc=c.account;h+=`<div class="acct">${esc(acc||(S.key==="dev"?(nat?"Auf dem Gerät":"Google"):"CalDAV"))}</div>`;}
-    h+=`<div class="cal-item ${d.show[c.id]!==false?"on":""}" data-act="toggledev" data-src="${S.key}" data-id="${esc(c.id)}" style="--c:${esc(c.color)}"><div class="cal-box"></div><span>${esc(c.name)}${c.writable?"":" 🔒"}</span></div>`;
+    h+=`<div class="cal-item ${d.show[c.id]!==false?"on":""}" data-act="toggledev" data-src="${S.key}" data-id="${esc(c.id)}" style="--c:${esc(c.color)}"><div class="cal-box"></div><span>${esc(c.name)}${c.writable?"":" 🔒"}</span>${S.key==="dav"&&c.writable?davEditBtn(c.id):""}</div>`;
+  }
+  if(S.key==="dav"){
+    const only=state.dtasks.lists.filter(l=>!d.cals.some(c=>c.id===l.id));
+    if(only.length){h+=`<div class="acct">Aufgabenlisten</div>`;for(const l of only)h+=`<div class="cal-item ${d.show[l.id]!==false?"on":""}" data-act="toggledev" data-src="dav" data-id="${esc(l.id)}" style="--c:${esc(l.color)}"><div class="cal-box"></div><span>${esc(l.name)}${l.writable===false?" 🔒":""}</span>${l.writable!==false?davEditBtn(l.id):""}</div>`;}
   }
   if(!d.cals.length&&!d.error&&!d.needAuth)h+=`<p class="side-note">${d.loading?"Lädt…":S.key==="dev"&&nat?"Keine Kalender gefunden. Füge in den Android-Einstellungen unter „Konten“ z. B. dein Google-Konto hinzu.":"Keine Kalender gefunden."}</p>`;
   if(d.error)h+=`<div class="dev-err">${esc(d.error)}</div>`;
@@ -1302,6 +1355,7 @@ function renderDavSection(){
   let h=`<div class="side-title">CalDAV-Konto <button data-act="devrefresh" data-src="dav" aria-label="Aktualisieren">↻ Aktualisieren</button></div>`;
   if(d.needAuth)h+=`<p class="side-note">Der Server hat die Anmeldung abgelehnt.</p><button class="pill wide" data-act="devconnect" data-src="dav" style="margin-bottom:8px">Zugangsdaten ändern</button>`;
   h+=srcCalsHtml(S);
+  if(!d.needAuth)h+=`<button class="opt-btn" data-act="newdav">+ Kalender oder Aufgabenliste anlegen</button>`;
   h+=`<button class="opt-btn" data-act="devdisconnect" data-src="dav" style="color:var(--muted)">Verbindung trennen</button>`;
   return h;
 }
@@ -1835,10 +1889,26 @@ const DavCal=(()=>{
     if(r.status===412)throw new Error("Die Aufgabe wurde inzwischen woanders geändert – bitte aktualisieren.");
     if(r.status>=300&&r.status!==404&&r.status!==410)throw new Error("Löschen fehlgeschlagen (HTTP "+r.status+").");
   }
-  async function makeCalendar(name,comps){
-    const slug=(name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"liste")+"-"+Math.random().toString(36).slice(2,6);
+  const xesc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  async function updateCalendar(url,o){
+    const props=(o.name!=null?`<d:displayname>${xesc(o.name)}</d:displayname>`:"")+(o.color?`<a:calendar-color>${xesc(o.color)}</a:calendar-color>`:"");
+    const body=`<?xml version="1.0" encoding="utf-8"?><d:propertyupdate xmlns:d="DAV:" xmlns:a="${NS.a}"><d:set><d:prop>${props}</d:prop></d:set></d:propertyupdate>`;
+    const r=await http("PROPPATCH",url,{headers:{"Content-Type":"application/xml; charset=utf-8"},body});
+    if(r.status===401)throw authErr();
+    if(r.status===403)throw new Error("Der Server erlaubt keine Änderung an diesem Kalender (HTTP 403).");
+    if(r.status!==207&&(r.status<200||r.status>=300))throw new Error("Ändern fehlgeschlagen (HTTP "+r.status+").");
+    if(r.status===207&&/<[^>]*status>[^<]*\s(4|5)\d\d\s/i.test(r.text))throw new Error("Der Server hat die Änderung nicht übernommen.");
+  }
+  async function deleteCalendar(url){
+    const r=await http("DELETE",url,{});
+    if(r.status===401)throw authErr();
+    if(r.status===403||r.status===405)throw new Error("Der Server erlaubt das Löschen dieses Kalenders nicht (HTTP "+r.status+").");
+    if(r.status>=300&&r.status!==404&&r.status!==410)throw new Error("Löschen fehlgeschlagen (HTTP "+r.status+").");
+  }
+  async function makeCalendar(name,comps,color){
+    const slug=(String(name).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"liste")+"-"+Math.random().toString(36).slice(2,6);
     const url=cred.home+slug+"/";
-    const body=`<?xml version="1.0" encoding="utf-8"?><c:mkcalendar xmlns:d="DAV:" xmlns:c="${NS.c}" xmlns:a="${NS.a}"><d:set><d:prop><d:displayname>${name.replace(/[<&>]/g,"")}</d:displayname><a:calendar-color>#D4552C</a:calendar-color><c:supported-calendar-component-set>${comps.map(c=>`<c:comp name="${c}"/>`).join("")}</c:supported-calendar-component-set></d:prop></d:set></c:mkcalendar>`;
+    const body=`<?xml version="1.0" encoding="utf-8"?><c:mkcalendar xmlns:d="DAV:" xmlns:c="${NS.c}" xmlns:a="${NS.a}"><d:set><d:prop><d:displayname>${xesc(name)}</d:displayname><a:calendar-color>${xesc(color||"#D4552C")}</a:calendar-color><c:supported-calendar-component-set>${comps.map(c=>`<c:comp name="${c}"/>`).join("")}</c:supported-calendar-component-set></d:prop></d:set></c:mkcalendar>`;
     const r=await http("MKCALENDAR",url,{headers:{"Content-Type":"application/xml; charset=utf-8"},body});
     if(r.status===401)throw authErr();
     if(r.status===403||r.status===405)throw new Error("Der Server erlaubt das Anlegen von Listen nicht (HTTP "+r.status+"). Lege in Nextcloud unter Aufgaben oder Kalender eine Liste mit Aufgaben an.");
@@ -1846,7 +1916,7 @@ const DavCal=(()=>{
     return {id:url};
   }
   return {
-    listTasks,saveTask,deleteTask,makeCalendar,
+    listTasks,saveTask,deleteTask,makeCalendar,updateCalendar,deleteCalendar,
     connect,listCalendars,listEventsInRange,createEvent,modifyEvent,deleteEvent,
     configured:()=>!!(cred&&cred.home),creds:()=>cred,accountName:()=>cred&&cred.account||"",
     forget:()=>{cred=null;objs.clear();lsSet("tagwerk:davcred",null);},
@@ -3216,6 +3286,8 @@ document.addEventListener("click",e=>{
     case "slot":{const r=el.getBoundingClientRect();const mins=Math.max(0,Math.min(23*60+30,Math.floor((e.clientY-r.top)/H()*2)*30));state.selected=parseLocal(d);openEditor(null,{date:d,minutes:mins});break;}
     case "togglecal":{if(e.target.closest(".edit"))break;const c=state.cals.find(x=>x.id===el.dataset.id);if(c){c.visible=c.visible===false;saveSettings();}break;}
     case "editcal":e.stopPropagation();openCalEditor(el.dataset.id);break;
+    case "editdav":e.stopPropagation();openDavCalEditor(el.dataset.id);break;
+    case "newdav":openDavCalEditor(null);break;
     case "addcal":openCalEditor(null);break;
     case "miniprev":state.mini=new Date(state.mini.getFullYear(),state.mini.getMonth()-1,1);renderMini();break;
     case "mininext":state.mini=new Date(state.mini.getFullYear(),state.mini.getMonth()+1,1);renderMini();break;
