@@ -22,7 +22,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Verbindungs-Links vom Tagwerk Server (QR-Code mit der Handy-Kamera scannen) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tagwerk" android:host="caldav" />
+            </intent-filter>
+
         </activity>
+
+        <!-- Google Code Scanner (QR) vorab laden -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

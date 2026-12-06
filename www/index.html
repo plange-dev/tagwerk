@@ -169,6 +169,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .chip.tchip i{border-radius:50%;background:transparent!important;border:1.5px solid var(--c)}
 .dots i.tk{background:transparent!important;border:1.5px solid var(--c);box-sizing:border-box}
 .hint.warn{color:#D9443F}
+.dev-ok{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#2FA27A 14%,transparent);color:#2FA27A;font-weight:600;font-size:13.5px}
 .verbadge.upd{background:var(--accent);color:#fff}
 .updnotes{padding:4px 14px 12px;font-size:13.5px}.updnotes b{display:block;margin-bottom:4px}.updnotes div{color:var(--muted);max-height:160px;overflow:auto}
 .updbar{height:8px;margin:6px 14px 0;border-radius:6px;background:var(--soft);overflow:hidden}.updbar i{display:block;height:100%;background:var(--accent);transition:width .2s}
@@ -1318,10 +1319,30 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 /* CalDAV-Verbindungsdialog */
-function openDavForm(){
-  const c=DavCal.creds()||{};
+/* Verbindungs-Link vom Tagwerk Server: tagwerk://caldav?url=…&user=…&fp=… (QR-Code) */
+function parseConnectLink(t){
+  t=String(t||"").trim();
+  if(!/^tagwerk:\/\/caldav\b/i.test(t))return null;
+  try{
+    const q=new URLSearchParams(t.slice(t.indexOf("?")+1));
+    const url=q.get("url")||"";if(!/^https?:\/\//i.test(url))return null;
+    const hex=(q.get("fp")||"").replace(/[^0-9a-f]/gi,"").toUpperCase();
+    return {url,user:q.get("user")||"",fp:hex.length===64?hex.match(/../g).join(":"):null};
+  }catch(e){return null;}
+}
+const scanPlugin=()=>isNative()&&isAndroid()?nativePlugin("TagwerkScan"):null;
+async function handleConnectLink(link){
+  const p=parseConnectLink(link);if(!p){toast("Unbekannter Verbindungs-Link");return;}
+  document.body.classList.remove("drawer");
+  openDavForm(p);
+}
+function openDavForm(pre){
+  const c=Object.assign({},DavCal.creds()||{});
+  if(pre){c.base=pre.url;c.user=pre.user;c.pin=pre.fp||null;if(DavCal.creds()&&DavCal.creds().base!==pre.url)c.pass="";}
   openModal(`<form class="sheet" id="davform" autocomplete="on"><div class="sheet-head"><button type="button" class="link" data-close>Abbrechen</button><h3>CalDAV-Konto</h3><button class="link strong" type="submit" id="dv-go">Verbinden</button></div>
-    <p class="hint">Für Nextcloud, mailbox.org, Posteo, Radicale und andere CalDAV-Dienste.</p>
+    <p class="hint">Für Tagwerk Server, Nextcloud, mailbox.org, Posteo, Radicale und andere CalDAV-Dienste.</p>
+    ${scanPlugin()?`<div class="choice" style="margin-bottom:10px"><button type="button" id="dv-scan">📷 QR-Code vom Tagwerk Server scannen</button></div>`:""}
+    <div class="dev-ok" id="dv-pre" style="display:none"></div>
     <div class="group">
       <input id="dv-url" type="url" inputmode="url" placeholder="Server, z. B. https://cloud.example.de" required autocomplete="url">
       <input id="dv-user" placeholder="Benutzername" required autocomplete="username" style="border-top:1px solid var(--line)">
@@ -1335,7 +1356,30 @@ function openDavForm(){
   $("#dv-url",modal).value=c.base||"";$("#dv-user",modal).value=c.user||"";$("#dv-pass",modal).value=c.pass||"";
   setTimeout(()=>$(c.base?"#dv-pass":"#dv-url",modal).focus(),60);
   let pin=c.pin||null;
-  $("#dv-url",modal).addEventListener("input",()=>{pin=null;});
+  const applyLink=p=>{
+    $("#dv-url",modal).value=p.url;if(p.user)$("#dv-user",modal).value=p.user;
+    pin=p.fp||null;
+    const box=$("#dv-pre",modal);
+    box.innerHTML=`✔ Verbindungsdaten übernommen${p.fp?" – das Zertifikat des Servers ist bestätigt":""}. Jetzt nur noch das Passwort eingeben.`;
+    box.style.display="";
+    $("#dv-pass",modal).value="";setTimeout(()=>$("#dv-pass",modal).focus(),60);
+  };
+  if(pre)applyLink(pre);
+  $("#dv-url",modal).addEventListener("input",e=>{
+    const p=parseConnectLink(e.target.value);
+    if(p){applyLink(p);return;}
+    pin=null;
+  });
+  const sb=$("#dv-scan",modal);
+  if(sb)sb.onclick=async()=>{
+    const P=scanPlugin();if(!P||!P.scan){toast("Bitte die App aktualisieren, um QR-Codes zu scannen.");return;}
+    try{
+      const r=await P.scan();if(!r||r.cancelled)return;
+      const p=parseConnectLink(r.text);
+      if(!p){toast("Das ist kein QR-Code vom Tagwerk Server.");return;}
+      applyLink(p);
+    }catch(e){toast("Scannen fehlgeschlagen: "+errText(e));}
+  };
   const tryConnect=async()=>{
     const btn=$("#dv-go",modal),err=$("#dv-err",modal),cb=$("#dv-cert",modal);
     btn.disabled=true;btn.textContent="Prüfe…";err.style.display="none";cb.style.display="none";
@@ -2526,6 +2570,9 @@ async function loadVersion(){
   const ob=document.getElementById("opt-upd");if(ob)ob.hidden=!updCapable();
   updAuto();
 }
+/* ---------- Verbindungs-Links (tagwerk://…) ---------- */
+window.addEventListener("tagwerkLink",e=>{if(e&&e.link)handleConnectLink(e.link);});
+setTimeout(async()=>{const P=scanPlugin();if(!P||!P.pendingLink)return;try{const r=await P.pendingLink();if(r&&r.link)handleConnectLink(r.link);}catch(e){}},400);
 /* ---------- App-Update (Android, ohne Play Store) ---------- */
 const UPD_REPO="plange-dev/tagwerk";
 state.upd={avail:null,checking:false,err:null,pct:null,busy:false,canInstall:null,checked:+(lsGet("tagwerk:updcheck")||0)};
