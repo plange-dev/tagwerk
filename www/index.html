@@ -408,6 +408,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
       <button class="opt-btn" data-act="restore">⤒ Backup einspielen</button>
       <button class="opt-btn" data-act="import">📥 Kalender importieren (.ics / .zip)</button>
       <button class="opt-btn" data-act="export">📤 Kalender exportieren (.ics)</button>
+      <button class="opt-btn" data-act="updopen" id="opt-upd" hidden>🔄 Nach Updates suchen</button>
     </div>
     <div class="sidefoot">
       <div class="status" id="status"><i></i><span>Lädt…</span></div>
@@ -2522,6 +2523,7 @@ async function loadVersion(){
   }catch(e){}
   renderVersion();
   if(typeof _notifHtml!=="undefined"){_notifHtml="";renderNotif();}
+  const ob=document.getElementById("opt-upd");if(ob)ob.hidden=!updCapable();
   updAuto();
 }
 /* ---------- App-Update (Android, ohne Play Store) ---------- */
@@ -2548,11 +2550,17 @@ async function updCheck(manual){
     U.avail=best&&verNewer(best.version,state.version.version)?{version:best.version,notes:best.notes,date:best.date,url:best.asset.browser_download_url,size:best.asset.size}:null;
     U.checked=Date.now();lsSet("tagwerk:updcheck",U.checked);
     if(manual&&!U.avail)toast("Tagwerk ist auf dem neuesten Stand.");
-    if(!manual&&U.avail&&lsGet("tagwerk:updseen")!==U.avail.version){lsSet("tagwerk:updseen",U.avail.version);toast(`Update auf ${U.avail.version} verfügbar`,{label:"Ansehen",fn:openVersion});}
+    if(!manual&&U.avail&&lsGet("tagwerk:updseen")!==U.avail.version){lsSet("tagwerk:updseen",U.avail.version);toast(`Update auf ${U.avail.version} verfügbar`,{label:"Ansehen",fn:()=>{openVersion();updRefresh();}});}
   }catch(e){U.err=errText(e);if(manual)toast("Update-Prüfung fehlgeschlagen: "+U.err);}
   U.checking=false;renderVersion();updRefresh();
 }
-function updAuto(){if(!updCapable())return;if(!state.upd._first){state.upd._first=1;updCheck(false);return;}if(Date.now()-state.upd.checked>6*3600e3)updCheck(false);}
+/* Automatische Suche: "6h" = beim Start + alle 6 Std. (nur solange die App offen ist), "start" = nur beim Start, "off" = nur von Hand */
+state.upd.mode=["6h","start","off"].includes(lsGet("tagwerk:updmode"))?lsGet("tagwerk:updmode"):"6h";
+function updAuto(){
+  if(!updCapable()||state.upd.mode==="off")return;
+  if(!state.upd._first){state.upd._first=1;updCheck(false);return;}
+  if(state.upd.mode==="6h"&&Date.now()-state.upd.checked>6*3600e3)updCheck(false);
+}
 async function updInfo(){const P=updPlugin();if(!P||!P.info)return null;try{const i=await P.info();state.upd.canInstall=!!i.canInstall;return i;}catch(e){return null;}}
 async function updInstall(){
   const U=state.upd,P=updPlugin();
@@ -2581,11 +2589,14 @@ function updHtml(){
   }
   h+=`</div>`;
   if(U.err)h+=`<p class="hint warn">${esc(U.err)}</p>`;
-  h+=`<div class="choice"><button data-act="updcheck" ${U.checking?"disabled":""}>Nach Updates suchen</button></div>`;
-  h+=`<p class="hint">Tagwerk prüft beim Start und danach alle 6 Stunden automatisch auf neue ${v.channel==="nightly"?"Nightly-Testversionen":"Releases"}. Deine Daten bleiben beim Update erhalten.</p>`;
+  h+=`<div class="choice"><button data-act="updcheck" ${U.checking?"disabled":""}>${U.checking?"Suche…":"Jetzt nach Updates suchen"}</button></div>`;
+  const last=U.checked?new Date(U.checked):null;
+  h+=`<div class="group"><div class="row"><span>Automatisch suchen</span><select id="upd-mode"><option value="6h">Start + alle 6 Std.</option><option value="start">Nur beim Start</option><option value="off">Aus (von Hand)</option></select></div></div>`;
+  h+=`<p class="hint">Gesucht wird nur, solange Tagwerk geöffnet ist – nie im Hintergrund. ${last?"Zuletzt gesucht: "+(sameDay(last,new Date())?"heute":last.getDate()+". "+MON_SHORT[last.getMonth()])+" um "+hm(last)+" Uhr. ":""}Deine Daten bleiben beim Update erhalten.</p>`;
   return h;
 }
-function updRefresh(){const el=document.getElementById("updsec");if(el)el.innerHTML=updHtml();renderVersion();}
+function updRefresh(){const el=document.getElementById("updsec");if(el){el.innerHTML=updHtml();updBind();}renderVersion();}
+function updBind(){const m=document.getElementById("upd-mode");if(!m)return;m.value=state.upd.mode;m.onchange=()=>{state.upd.mode=m.value;lsSet("tagwerk:updmode",m.value);toast(m.value==="off"?"Automatische Update-Suche aus":m.value==="start"?"Sucht nur noch beim Start":"Sucht beim Start und alle 6 Stunden");};}
 function openVersion(){
   const v=state.version;
   const d=v&&v.date?new Date(v.date):null;
@@ -3120,8 +3131,9 @@ document.addEventListener("click",e=>{
     case "nav":e.stopPropagation();break;
     case "import":document.body.classList.remove("drawer");openImport();break;
     case "export":document.body.classList.remove("drawer");openExport();break;
-    case "version":document.body.classList.remove("drawer");openVersion();if(updCapable()){updInfo().then(updRefresh);}break;
+    case "version":document.body.classList.remove("drawer");openVersion();updBind();if(updCapable()){updInfo().then(updRefresh);}break;
     case "updcheck":updCheck(true);break;
+    case "updopen":document.body.classList.remove("drawer");openVersion();if(updCapable()){updInfo().then(updRefresh);updCheck(true);}break;
     case "updinstall":updInstall();break;
     case "updallow":{const P=updPlugin();if(P&&P.openInstallSettings)P.openInstallSettings().catch(()=>toast("Einstellungen konnten nicht geöffnet werden."));break;}
     case "notifask":notifCheckPerm("force").then(render);break;
