@@ -148,6 +148,27 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .agenda-item .s{font-size:13px;color:var(--muted)}
 .agenda-item.holi{cursor:default}.agenda-item.holi:hover{background:none}
 .empty{color:var(--muted);padding:14px 4px}
+.dp-btns{display:flex;gap:6px;flex:none}
+.dp-sub{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 4px 2px}
+.task{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:8px 4px;border-radius:12px;cursor:pointer}
+.task:hover{background:var(--soft)}
+.tcheck{width:26px;height:26px;margin-left:4px;border-radius:50%;border:2px solid var(--c);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.tcheck:hover{background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
+.task.done .tcheck{background:var(--c);color:#fff}
+.task .t{font-weight:600;overflow-wrap:anywhere}
+.task.done .t{text-decoration:line-through;color:var(--muted);font-weight:500}
+.task .s{font-size:13px;color:var(--muted)}
+.task .s .late{color:#D9443F;font-weight:600}
+.task .s .hi{color:var(--accent);font-weight:700}
+.tasks h3.late{color:#D9443F}
+.ttabs{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 4px 4px}
+.ttabs .seg{order:0;width:auto;flex:0 1 auto;display:inline-flex}
+.ttabs .seg button{padding:0 14px;flex:none}
+.ttabs .pill{white-space:nowrap;flex:none}
+@media (max-width:760px){.dp-head{flex-wrap:wrap}.dp-head h2{flex:1 1 100%}.dp-btns button{padding:7px 11px}}
+.chip.tchip i{border-radius:50%;background:transparent!important;border:1.5px solid var(--c)}
+.dots i.tk{background:transparent!important;border:1.5px solid var(--c);box-sizing:border-box}
+.hint.warn{color:#D9443F}
 /* Time grid */
 .tg{margin:0 20px 90px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
 .tg-head{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}
@@ -403,6 +424,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
         <button data-act="view" data-v="week">Woche</button>
         <button data-act="view" data-v="day">Tag</button>
         <button data-act="view" data-v="list">Liste</button>
+        <button data-act="view" data-v="tasks">Aufgaben</button>
       </div>
       <label class="search" id="searchbox"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--muted);flex:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="search" placeholder="Suchen" autocomplete="off"><button type="button" data-act="clearsearch" aria-label="Suche leeren">✕</button></label>
     </div>
@@ -504,7 +526,7 @@ const SWATCHES=["#E0703A","#D9443F","#E3A72F","#8BAA3A","#2FA27A","#2A9DB5","#3B
 const today0=()=>startOfDay(new Date());
 const prefs=lsGet("tagwerk:prefs")||{};
 const state={
-  view:["month","week","day","list"].includes(prefs.view)?prefs.view:"month",
+  view:["month","week","day","list","tasks"].includes(prefs.view)?prefs.view:"month",
   cursor:today0(), selected:today0(), mini:new Date(today0().getFullYear(),today0().getMonth(),1),
   events:new Map(), cals:DEFAULT_CALS.map(c=>({...c})), holidays:true, search:"", lastCal:prefs.lastCal||null
 };
@@ -523,11 +545,11 @@ function writeError(e){
   else toast("Speichern fehlgeschlagen. Bitte versuche es später erneut.");
 }
 function setStatus(text,kind){const el=$("#status");el.className="status "+(kind||"");el.querySelector("span").textContent=text;}
-function localSave(){lsSet("tagwerk:data",{events:[...state.events.values()],cals:state.cals,holidays:state.holidays});}
+function localSave(){lsSet("tagwerk:data",{events:[...state.events.values()],cals:state.cals,holidays:state.holidays,tasks:[...state.tasks.values()]});}
 function goLocal(){
   S.mode="local";
   const d=lsGet("tagwerk:data");
-  if(d){ if(Array.isArray(d.events))state.events=new Map(d.events.map(e=>[e.id,e])); if(Array.isArray(d.cals)&&d.cals.length)state.cals=d.cals; state.holidays=d.holidays!==false; }
+  if(d){ if(Array.isArray(d.events))state.events=new Map(d.events.map(e=>[e.id,e])); if(Array.isArray(d.tasks))state.tasks=new Map(d.tasks.filter(t=>t&&t.id).map(t=>[t.id,t])); if(Array.isArray(d.cals)&&d.cals.length)state.cals=d.cals; state.holidays=d.holidays!==false; }
   setStatus("Auf diesem Gerät gespeichert – Backup unter Optionen","ok"); render();
 }
 async function initStore(){
@@ -542,6 +564,8 @@ async function initStore(){
   S.mode="cloud";
   S.evCol=db.doc("data/users/"+id+"/cal").collection("events");
   S.setRef=db.doc("data/users/"+id+"/settings");
+  S.tkCol=db.doc("data/users/"+id+"/cal").collection("tasks");
+  S.tkCol.onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>{const x=d.data();if(x)m.set(d.id,Object.assign(JSON.parse(JSON.stringify(x)),{id:d.id}));});state.tasks=m;render();},()=>{});
   setStatus("Synchronisiere…");
   const timer=setTimeout(()=>setStatus("Server noch nicht erreichbar – Anzeige evtl. veraltet","warn"),10000);
   S.evCol.onSnapshot(snap=>{
@@ -669,13 +693,16 @@ function render(){
   document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===state.view));
   $("#period").innerHTML=periodTitle();
   $("#opt-hol").checked=state.holidays;
-  renderCals(); renderMini(); renderDev(); devEnsureView(); renderNotif(); applySecs(); notifSchedule();
+  renderCals(); renderMini(); renderDev(); devEnsureView(); taskEnsure(); renderNotif(); applySecs(); notifSchedule();
   const v=$("#view");
   if(state.search.trim())v.innerHTML=renderSearch();
   else if(state.view==="month")v.innerHTML=renderMonth();
   else if(state.view==="week")v.innerHTML=renderTimeGrid(Array.from({length:7},(_,i)=>addDays(startOfWeek(state.cursor),i)));
   else if(state.view==="day")v.innerHTML=renderTimeGrid([startOfDay(state.cursor)]);
+  else if(state.view==="tasks")v.innerHTML=renderTasks();
   else v.innerHTML=renderList();
+  document.body.classList.toggle("tasksview",state.view==="tasks"&&!state.search.trim());
+  $("#qa").placeholder=state.view==="tasks"?"Neue Aufgabe – z. B. „Freitag Steuer abgeben“":"Schnell eintragen – z. B. „Freitag 15 Uhr Zahnarzt“";
   const key=state.view+(state.search?"s":"");
   if(key!==lastView){lastView=key;v.scrollTop=(state.view==="week"||state.view==="day")&&!state.search?7*H()-8:0;}
 }
@@ -685,6 +712,7 @@ function periodTitle(){
   if(state.view==="month")return `${MONTHS[c.getMonth()]} <small>${c.getFullYear()}</small>`;
   if(state.view==="week"){const a=startOfWeek(c),b=addDays(a,6);const t=a.getMonth()===b.getMonth()?`${a.getDate()}.–${b.getDate()}. ${MON_SHORT[b.getMonth()]}`:`${a.getDate()}. ${MON_SHORT[a.getMonth()]} – ${b.getDate()}. ${MON_SHORT[b.getMonth()]}`;return `${t} <small>KW ${isoWeek(a)} · ${b.getFullYear()}</small>`;}
   if(state.view==="day")return `${fmtDayLong(c)} <small>${c.getFullYear()}</small>`;
+  if(state.view==="tasks"){const n=openTasks().length;return `Aufgaben <small>${n?n+" offen":"alles erledigt"}</small>`;}
   return `Ab ${c.getDate()}. ${MONTHS[c.getMonth()]} <small>${c.getFullYear()}</small>`;
 }
 function renderCals(){
@@ -701,9 +729,11 @@ function chip(o){
   if(o.allDay)return `<div class="chip ad" style="--c:${o.color}" data-act="open" data-id="${esc(o.ev.id)}" data-date="${ymd(o.start)}"><span>${esc(o.title)}</span></div>`;
   return `<div class="chip" style="--c:${o.color}" data-act="open" data-id="${esc(o.ev.id)}" data-date="${ymd(o.start)}"><i></i><time>${hm(o.start)}</time><span>${esc(o.title)}</span></div>`;
 }
+function taskChip(t){return `<div class="chip tchip" style="--c:${esc(tlistOf(t.cal).color)}" data-act="topen" data-id="${esc(t.id)}"><i></i><span>${esc(t.title||"Ohne Titel")}</span></div>`;}
 function renderMonth(){
   const c=state.cursor,first=new Date(c.getFullYear(),c.getMonth(),1),gs=startOfWeek(first),t=today0();
   const b=byDay(occurrences(gs,addDays(gs,42)),gs,42);
+  const tkBy={};for(const t of openTasks()){const x=taskDue(t);if(x)(tkBy[ymd(x)]=tkBy[ymd(x)]||[]).push(t);}
   let h=`<div class="month"><div class="mh kwh">KW</div>`+WD_SHORT.map(w=>`<div class="mh">${w}</div>`).join("");
   for(let i=0;i<42;i++){
     const d=addDays(gs,i);
@@ -711,7 +741,9 @@ function renderMonth(){
     const list=b[i],hol=list.find(o=>o.holiday),evs=list.filter(o=>!o.holiday);
     const cl=["cell"];if(d.getMonth()!==c.getMonth())cl.push("out");if(sameDay(d,t))cl.push("today");if(sameDay(d,state.selected))cl.push("sel");if(wdIndex(d)>4)cl.push("we");
     const max=hol?2:3;
-    h+=`<div class="${cl.join(" ")}" data-act="pick" data-date="${ymd(d)}"><div class="num">${d.getDate()}</div>${hol?`<div class="hol">${esc(hol.title)}</div>`:""}<div class="chips">${evs.slice(0,max).map(chip).join("")}</div>${evs.length>max?`<div class="more">+${evs.length-max} weitere</div>`:""}<div class="dots">${list.slice(0,4).map(o=>`<i style="--c:${o.color}"></i>`).join("")}</div></div>`;
+    const tk=(tkBy[ymd(d)]||[]).map(t=>({task:t}));
+    const items=evs.concat(tk);
+    h+=`<div class="${cl.join(" ")}" data-act="pick" data-date="${ymd(d)}"><div class="num">${d.getDate()}</div>${hol?`<div class="hol">${esc(hol.title)}</div>`:""}<div class="chips">${items.slice(0,max).map(x=>x.task?taskChip(x.task):chip(x)).join("")}</div>${items.length>max?`<div class="more">+${items.length-max} weitere</div>`:""}<div class="dots">${list.slice(0,4).map(o=>`<i style="--c:${o.color}"></i>`).join("")}${tk.length&&list.length<4?`<i class="tk" style="--c:${esc(tlistOf(tk[0].task.cal).color)}"></i>`:""}</div></div>`;
   }
   return h+"</div>"+dayPanel(state.selected);
 }
@@ -725,7 +757,8 @@ function agendaItem(o,day){
 function dayPanel(d){
   const list=byDay(occurrences(d,addDays(d,1)),d,1)[0];
   const rel=sameDay(d,today0())?"Heute · ":sameDay(d,addDays(today0(),1))?"Morgen · ":"";
-  return `<section class="daypanel"><div class="dp-head"><h2>${rel}${fmtDayLong(d)}</h2><button data-act="new" data-date="${ymd(d)}">+ Termin</button></div>${list.length?list.map(o=>agendaItem(o,d)).join(""):`<div class="empty">Keine Termine – ein freier Tag.</div>`}</section>`;
+  const tk=tasksOn(d,sameDay(d,today0()));
+  return `<section class="daypanel"><div class="dp-head"><h2>${rel}${fmtDayLong(d)}</h2><div class="dp-btns"><button data-act="new" data-date="${ymd(d)}">+ Termin</button><button data-act="tnew" data-date="${ymd(d)}" aria-label="Neue Aufgabe">+ Aufgabe</button></div></div>${list.length?list.map(o=>agendaItem(o,d)).join(""):tk.length?"":`<div class="empty">Keine Termine – ein freier Tag.</div>`}${tk.length?`<div class="dp-sub">Aufgaben</div>${tk.map(t=>taskRow(t,{noDue:!taskOverdue(t)})).join("")}`:""}</section>`;
 }
 function layout(items){
   items.sort((a,b)=>a.s-b.s||b.e-a.e);
@@ -769,10 +802,11 @@ function renderList(){
   const b=byDay(occurrences(from,addDays(from,n)),from,n);
   let h=`<div class="list">`,any=false;
   b.forEach((l,i)=>{
-    if(!l.length)return; any=true;
     const d=addDays(from,i);
+    const tk=tasksOn(d,sameDay(d,t));
+    if(!l.length&&!tk.length)return; any=true;
     const rel=sameDay(d,t)?"Heute":sameDay(d,addDays(t,1))?"Morgen":"";
-    h+=`<h3 class="${rel==="Heute"?"today":""}">${fmtDayLong(d)} <small>${rel?rel+" · ":""}${d.getFullYear()}</small></h3><div class="box">${l.map(o=>agendaItem(o,d)).join("")}</div>`;
+    h+=`<h3 class="${rel==="Heute"?"today":""}">${fmtDayLong(d)} <small>${rel?rel+" · ":""}${d.getFullYear()}</small></h3><div class="box">${l.map(o=>agendaItem(o,d)).join("")}${tk.map(x=>taskRow(x,{noDue:!taskOverdue(x)})).join("")}</div>`;
   });
   if(!any)h+=`<div class="empty" style="padding:30px 4px">In den nächsten sechs Wochen ist nichts geplant.</div>`;
   return h+`</div>`;
@@ -791,6 +825,8 @@ function renderSearch(){
       return `<div class="agenda-item" style="--c:${c}" data-act="open" data-id="${esc(e.id)}"><time><b>${e.allDay?"ganzt.":hm(s)}</b></time><div class="bar"></div><div><div class="t">${esc(e.title||"Ohne Titel")}</div><div class="s">${sub}</div></div>${e.location?navBtn(e.location,true):"<span></span>"}</div>`;
     }).join("")+`</div>`;
   } else h+=`<div class="empty">Nichts gefunden.</div>`;
+  const tres=allTasks().filter(t=>[t.title,t.notes].some(x=>x&&String(x).toLowerCase().includes(q))).sort(taskSort);
+  if(tres.length)h+=`<h3>${tres.length} ${tres.length===1?"Aufgabe":"Aufgaben"}</h3><div class="box">${tres.map(t=>taskRow(t)).join("")}</div>`;
   return h+`</div>`;
 }
 
@@ -798,6 +834,7 @@ function renderSearch(){
 function syncMini(){state.mini=new Date(state.cursor.getFullYear(),state.cursor.getMonth(),1);}
 function nav(dir){
   const c=state.cursor;
+  if(state.view==="tasks")return;
   if(state.view==="month"){state.cursor=new Date(c.getFullYear(),c.getMonth()+dir,1);if(state.cursor.getMonth()===today0().getMonth()&&state.cursor.getFullYear()===today0().getFullYear())state.cursor=today0();state.selected=new Date(state.cursor);}
   else if(state.view==="week"){state.cursor=addDays(c,7*dir);state.selected=state.cursor;}
   else {state.cursor=addDays(c,dir*(state.view==="list"?7:1));state.selected=state.cursor;}
@@ -1107,7 +1144,7 @@ async function srcLoadCals(S){
     srcSavePrefs(S);S.st.error=null;S.st.needAuth=false;
   }catch(e){if(e&&e.needAuth)S.st.needAuth=true;S.st.error=e&&e.needAuth?null:"Kalender konnten nicht gelesen werden: "+errText(e);}
 }
-function srcReload(S){(S?[S]:srcList()).forEach(x=>{x.st.from=null;x.st.to=null;});render();}
+function srcReload(S){(S?[S]:srcList()).forEach(x=>{x.st.from=null;x.st.to=null;});if(!S||S.key==="dav")state.dtasks.loaded=0;render();}
 const devReload=()=>srcReload();
 function srcEnsureView(){
   const c=state.cursor;
@@ -1401,7 +1438,8 @@ const DavCal=(()=>{
     c.account=user+"@"+u.host;
     cred=c;lsSet("tagwerk:davcred",c);
   }
-  async function listCalendars(){
+  async function listCalendars(opts){
+    const want=(opts&&opts.comp)||"VEVENT";
     const {doc,url}=await propfind(cred.home,1,"<d:resourcetype/><d:displayname/><a:calendar-color/><c:supported-calendar-component-set/><d:current-user-privilege-set/>");
     const out=[];
     for(const r of kids(doc,NS.d,"response")){
@@ -1411,7 +1449,7 @@ const DavCal=(()=>{
       const rt=one(ok,NS.d,"resourcetype");
       if(!one(rt,NS.c,"calendar"))continue;
       const comps=kids(one(ok,NS.c,"supported-calendar-component-set"),NS.c,"comp").map(x=>x.getAttribute("name"));
-      if(comps.length&&!comps.includes("VEVENT"))continue;
+      if(comps.length&&!comps.includes(want))continue;
       const privSet=one(ok,NS.d,"current-user-privilege-set");
       const privs=privSet?kids(privSet,NS.d,"privilege").map(p=>p.firstElementChild&&p.firstElementChild.localName):null;
       const writable=!privs||privs.some(p=>["write","write-content","all","bind"].includes(p));
@@ -1442,16 +1480,19 @@ const DavCal=(()=>{
     return {allDay:false,ms:z?Date.UTC(+y,+mo-1,+d,+h,+mi,+s):new Date(+y,+mo-1,+d,+h,+mi,+s).getTime()};
   }
   function durMs(v){const m=String(v).match(/^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);if(!m)return 0;const n=x=>+(x||0);return (m[1]==="-"?-1:1)*(n(m[2])*7*DAY+n(m[3])*DAY+n(m[4])*3600e3+n(m[5])*60e3+n(m[6])*1e3);}
-  function vevents(ics){
+  function vevents(ics,comp){
+    comp=(comp||"VEVENT").toUpperCase();
+    const isTodo=comp==="VTODO";
     const lines=unfold(ics).split(/\r?\n/);const out=[];let cur=null,depth=0;
     for(const l of lines){
-      if(/^BEGIN:VEVENT$/i.test(l)){cur={props:[],alarms:[],inAlarm:false};depth=0;continue;}
+      const U=l.toUpperCase();
+      if(U==="BEGIN:"+comp&&!cur){cur={props:[],alarms:[],inAlarm:false};depth=0;continue;}
       if(!cur)continue;
       if(/^BEGIN:/i.test(l)){depth++;if(depth===1&&/^BEGIN:VALARM$/i.test(l))cur.inAlarm=true;continue;}
-      if(/^END:VEVENT$/i.test(l)&&depth===0){out.push(cur);cur=null;continue;}
+      if(U==="END:"+comp&&depth===0){out.push(cur);cur=null;continue;}
       if(/^END:/i.test(l)){depth--;if(depth===0)cur.inAlarm=false;continue;}
       if(depth===0&&l.trim())cur.props.push(parseLine(l));
-      else if(depth===1&&cur.inAlarm&&/^TRIGGER/i.test(l)){const p=parseLine(l);if(p.params.VALUE!=="DATE-TIME"&&(!p.params.RELATED||p.params.RELATED==="START"))cur.alarms.push(Math.round(-durMs(p.value)/60000));}
+      else if(depth===1&&cur.inAlarm&&/^TRIGGER/i.test(l)){const p=parseLine(l);if(p.params.VALUE!=="DATE-TIME"&&(isTodo||!p.params.RELATED||p.params.RELATED==="START"))cur.alarms.push(Math.round(-durMs(p.value)/60000));}
     }
     return out.map(v=>{const g=n=>v.props.find(p=>p.name===n);return {g,all:n=>v.props.filter(p=>p.name===n),alarms:v.alarms};});
   }
@@ -1640,7 +1681,112 @@ const DavCal=(()=>{
     if(r.status===412)throw new Error("Der Termin wurde inzwischen woanders geändert – bitte aktualisieren.");
     if(r.status>=300&&r.status!==404&&r.status!==410)throw new Error("Löschen fehlgeschlagen (HTTP "+r.status+").");
   }
+  /* --- Aufgaben (VTODO) --- */
+  const todoObjs=new Map();
+  async function listTasks(calIds){
+    const body=`<?xml version="1.0" encoding="utf-8"?><c:calendar-query xmlns:d="DAV:" xmlns:c="${NS.c}"><d:prop><d:getetag/><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VTODO"/></c:comp-filter></c:filter></c:calendar-query>`;
+    const lists=await Promise.all((calIds||[]).map(async cal=>{
+      const r=await http("REPORT",cal,{headers:{"Depth":"1","Content-Type":"application/xml; charset=utf-8"},body});
+      if(r.status===401)throw authErr();if(r.status===403)throw Object.assign(new Error("Zugriff verweigert (HTTP 403)."),{status:403});
+      if(r.status!==207)throw new Error("Server antwortet mit HTTP "+r.status);
+      const doc=xml(r.text),res=[];
+      for(const resp of kids(doc,NS.d,"response")){
+        const href=abs(txt(resp,NS.d,"href"),cal);
+        const data=txt(resp,NS.c,"calendar-data");if(!data)continue;
+        const etag=txt(resp,NS.d,"getetag");
+        const todos=vevents(data,"VTODO");
+        const v=todos.find(x=>!x.g("RECURRENCE-ID"))||todos[0];if(!v)continue;
+        const g=n=>{const p=v.g(n);return p?unesc(p.value):"";};
+        const dueP=v.g("DUE")||null;
+        const due=dueP?parseDate(dueP):null;
+        const st=(g("STATUS")||"").toUpperCase();
+        const comp=v.g("COMPLETED")?parseDate(v.g("COMPLETED")):null;
+        if(st==="CANCELLED")continue;
+        const pr=+g("PRIORITY")||0;
+        todoObjs.set(href,{href,etag,cal});
+        res.push({href,etag,calendarId:cal,uid:g("UID"),title:g("SUMMARY"),notes:g("DESCRIPTION"),due,done:st==="COMPLETED"||!!comp||g("PERCENT-COMPLETE")==="100",doneAt:comp?comp.ms:0,prio:pr>=1&&pr<=4?1:0,alarms:v.alarms,repeat:!!v.g("RRULE"),updated:v.g("LAST-MODIFIED")?(parseDate(v.g("LAST-MODIFIED"))||{}).ms||0:0});
+      }
+      return res;
+    }));
+    return lists.flat();
+  }
+  function todoLines(o){
+    const L=[],tzi=tzInfo();let useTz=null;
+    if(o.title!=null)L.push("SUMMARY:"+escv(o.title));
+    if(o.notes!=null&&o.notes!=="")L.push("DESCRIPTION:"+escv(o.notes));
+    if(o.due){
+      const d=new Date(o.due.ms);
+      if(o.due.allDay)L.push("DUE;VALUE=DATE:"+dval(d));
+      else if(tzi){L.push("DUE;TZID="+tzi.tz+":"+lval(d));useTz=tzi;}
+      else L.push("DUE:"+stamp(o.due.ms));
+    }
+    if(o.done){L.push("STATUS:COMPLETED","PERCENT-COMPLETE:100","COMPLETED:"+stamp(o.doneAt||Date.now()));}
+    else L.push("STATUS:NEEDS-ACTION");
+    if(o.prio)L.push("PRIORITY:1");
+    return {L,tzi:useTz};
+  }
+  const todoAlarmLines=o=>o.due?toList(o.alarms).flatMap(m=>["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+escv(o.title||"Aufgabe"),"TRIGGER;RELATED=END:"+trig(+m),"END:VALARM"]):[];
+  function buildTodo(uidv,o){
+    const {L,tzi}=todoLines(o);
+    return join(["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tagwerk//Kalender//DE","CALSCALE:GREGORIAN",...(tzi?tzi.vt:[]),"BEGIN:VTODO","UID:"+uidv,"DTSTAMP:"+stamp(Date.now()),"CREATED:"+stamp(Date.now()),"LAST-MODIFIED:"+stamp(Date.now()),...L,...todoAlarmLines(o),"END:VTODO","END:VCALENDAR"]);
+  }
+  function patchTodo(ics,o){
+    const lines=unfold(ics).split(/\r?\n/).filter(l=>l!=="");
+    const {L,tzi}=todoLines(o);
+    const names=new Set(["SUMMARY","DESCRIPTION","DUE","STATUS","COMPLETED","PERCENT-COMPLETE","PRIORITY","DTSTAMP","LAST-MODIFIED"]);
+    const out=[];let inT=false,depth=0,block=[],done=false;
+    for(const l of lines){
+      if(/^BEGIN:VTODO$/i.test(l)&&!inT){inT=true;depth=0;block=[l];continue;}
+      if(!inT){out.push(l);continue;}
+      if(/^BEGIN:/i.test(l))depth++;
+      if(/^END:VTODO$/i.test(l)&&depth===0){
+        inT=false;
+        if(done||block.some(x=>/^RECURRENCE-ID/i.test(x))){out.push(...block,l);continue;}
+        done=true;
+        let dd=0,skip=false;
+        const keep=block.filter((x,i)=>{
+          if(i===0)return true;
+          if(/^BEGIN:/i.test(x)){dd++;if(dd===1&&/^BEGIN:VALARM$/i.test(x)){skip=true;return false;}return !skip;}
+          if(/^END:/i.test(x)){dd--;if(dd===0&&skip){skip=false;return false;}return !skip;}
+          if(dd>0)return !skip;
+          const pl=parseLine(x);
+          if(pl.name==="DTSTART"){const d=parseDate(pl);if(!o.due||(d&&d.ms>o.due.ms))return false;}
+          return !names.has(pl.name);
+        });
+        out.push(...keep,...L,"DTSTAMP:"+stamp(Date.now()),"LAST-MODIFIED:"+stamp(Date.now()),...todoAlarmLines(o),l);
+        continue;
+      }
+      if(/^END:/i.test(l))depth--;
+      block.push(l);
+    }
+    if(tzi&&!out.some(l=>l.toUpperCase()==="TZID:"+tzi.tz.toUpperCase())){
+      const i=out.findIndex(l=>/^BEGIN:VTODO$/i.test(l));
+      out.splice(i<0?out.length-1:i,0,...tzi.vt);
+    }
+    return join(out);
+  }
+  async function saveTask(o){
+    if(o.href){
+      const meta=todoObjs.get(o.href)||{};
+      const ics=await getIcs(o.href);
+      await put(o.href,patchTodo(ics,o),o.etag||meta.etag);
+      return {href:o.href};
+    }
+    const u=(crypto.randomUUID?crypto.randomUUID():uid()+Math.random().toString(36).slice(2))+"@tagwerk";
+    const cal=o.calendarId.endsWith("/")?o.calendarId:o.calendarId+"/";
+    const href=cal+encodeURIComponent(u.replace(/@.*/,""))+".ics";
+    await put(href,buildTodo(u,o),null,true);
+    return {href};
+  }
+  async function deleteTask(o){
+    const meta=todoObjs.get(o.href)||{};const h={};const et=o.etag||meta.etag;if(et)h["If-Match"]=et;
+    const r=await http("DELETE",o.href,{headers:h});
+    if(r.status===401)throw authErr();if(r.status===403)throw Object.assign(new Error("Zugriff verweigert (HTTP 403)."),{status:403});
+    if(r.status===412)throw new Error("Die Aufgabe wurde inzwischen woanders geändert – bitte aktualisieren.");
+    if(r.status>=300&&r.status!==404&&r.status!==410)throw new Error("Löschen fehlgeschlagen (HTTP "+r.status+").");
+  }
   return {
+    listTasks,saveTask,deleteTask,
     connect,listCalendars,listEventsInRange,createEvent,modifyEvent,deleteEvent,
     configured:()=>!!(cred&&cred.home),creds:()=>cred,accountName:()=>cred&&cred.account||"",
     forget:()=>{cred=null;objs.clear();lsSet("tagwerk:davcred",null);},
@@ -1663,7 +1809,7 @@ const DavCal=(()=>{
         }
         return {lines:["BEGIN:VEVENT","UID:"+uidv,"DTSTAMP:"+stamp(Date.now()),...L,...ex,...alarmLines(o),"END:VEVENT"],tzi};
       }},
-    _test:{patchIcs,buildIcs,vevents,parseDate}
+    _test:{patchIcs,buildIcs,vevents,parseDate,buildTodo,patchTodo}
   };
 })();
 
@@ -1755,6 +1901,251 @@ const GoogleCal=(()=>{
   return {preload,requestFullCalendarAccess,signOut,listCalendars,listEventsInRange,createEvent,modifyEvent,deleteEvent};
 })();
 
+/* ---------- Aufgaben (lokal + CalDAV-VTODO) ---------- */
+state.tasks=new Map();
+state.taskTab="open";
+state.dtasks={list:[],lists:[],loading:false,loaded:0,error:null};
+const isDavTask=t=>!!(t&&t.dav);
+const taskDue=t=>t&&t.due?parseLocal(t.due):null;
+const taskAllDay=t=>!!(t&&t.due&&!String(t.due).includes("T"));
+function taskLists(){
+  const out=state.cals.map(c=>({id:c.id,name:c.name,color:c.color,local:true,writable:true}));
+  for(const l of state.dtasks.lists)out.push(l);
+  return out;
+}
+function tlistOf(id){
+  const l=state.dtasks.lists.find(x=>x.id===id);if(l)return l;
+  const S=srcOfCal(id);
+  if(S){const c=S.st.cals.find(x=>x.id===id);return c?{id,name:c.name,color:c.color}:{id,name:"CalDAV",color:"#8A7B6A"};}
+  const c=state.cals.find(x=>x.id===id);return c?{id:c.id,name:c.name,color:c.color,local:true}:{id,name:(state.cals[0]||{}).name||"Privat",color:(state.cals[0]||{}).color||"#888",local:true};
+}
+const isDavList=id=>state.dtasks.lists.some(x=>x.id===id);
+function taskVisible(t){
+  if(isDavTask(t)){const st=SOURCES.dav.st;return st.show[t.cal]!==false;}
+  const c=state.cals.find(x=>x.id===t.cal);return !c||c.visible!==false;
+}
+function allTasks(){return [...state.tasks.values(),...state.dtasks.list].filter(taskVisible);}
+const openTasks=()=>allTasks().filter(t=>!t.done);
+function lastTaskList(){
+  const L=taskLists(),p=state.lastTaskList||prefs.lastTaskList;
+  if(p&&L.some(x=>x.id===p&&x.writable!==false))return p;
+  const lc=state.lastCal;if(lc&&L.some(x=>x.id===lc))return lc;
+  return (state.cals.find(c=>c.visible!==false)||state.cals[0]).id;
+}
+const defTaskRemind=allDay=>allDay?[-540]:[0];
+const effTaskRemind=t=>!t.due?[]:(t.remind===undefined?defTaskRemind(taskAllDay(t)):normRem(t.remind));
+/* --- Speichern (lokal) --- */
+function taskLocalPersist(t,del){
+  if(S.mode==="cloud"&&S.tkCol){
+    if(del)queue("t"+t.id,()=>withRetry(()=>S.tkCol.doc(t.id).delete())).catch(writeError);
+    else{const body=JSON.parse(JSON.stringify(t));delete body.id;queue("t"+t.id,()=>withRetry(()=>S.tkCol.doc(t.id).set(body))).catch(writeError);}
+  }else localSave();
+}
+function taskSaveLocal(t){state.tasks.set(t.id,t);render();taskLocalPersist(t);}
+function taskDeleteLocal(id){const t=state.tasks.get(id);if(!t)return;state.tasks.delete(id);render();taskLocalPersist(t,true);}
+/* --- CalDAV --- */
+function davTaskOpts(t){
+  const due=t.due?{allDay:taskAllDay(t),ms:taskAllDay(t)?(()=>{const d=parseLocal(t.due);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());})():parseLocal(t.due).getTime()}:null;
+  return {title:t.title||"Ohne Titel",notes:t.notes||"",due,done:!!t.done,doneAt:t.doneAt||Date.now(),prio:t.prio?1:0,alarms:t.remind===undefined?undefined:normRem(t.remind)};
+}
+function davToTask(x){
+  let due="";
+  if(x.due){if(x.due.allDay){const d=new Date(x.due.ms);due=ymd(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));}else due=toLocal(new Date(x.due.ms));}
+  return {id:"dt:"+x.href,title:x.title||"",notes:x.notes||"",due,done:!!x.done,doneAt:x.doneAt||0,prio:x.prio||0,cal:"dav:"+x.calendarId,remind:normRem(x.alarms||[]),repeat:!!x.repeat,updated:x.updated||0,dav:{href:x.href,etag:x.etag,calRaw:x.calendarId}};
+}
+async function davTasksLoad(force){
+  const S2=SOURCES.dav,D=state.dtasks;
+  if(!(S2.st.enabled&&S2.P())){if(D.list.length||D.lists.length){D.list=[];D.lists=[];render();}D.loaded=0;return;}
+  if(D.loading)return;
+  if(!force&&D.loaded&&Date.now()-D.loaded<5*60e3)return;
+  D.loading=true;
+  try{
+    const r=await DavCal.listCalendars({comp:"VTODO"});
+    D.lists=(r&&r.result||[]).map(c=>({id:"dav:"+c.id,rawId:c.id,name:c.title||"Aufgaben",color:S2.calColor(c)||"#8A7B6A",writable:c.allowsContentModifications!==false,dav:true}));
+    const ids=D.lists.filter(l=>S2.st.show[l.id]!==false).map(l=>l.rawId);
+    const list=ids.length?await DavCal.listTasks(ids):[];
+    D.list=list.map(davToTask);D.error=null;
+  }catch(e){if(e&&e.needAuth)S2.st.needAuth=true;D.error="Aufgaben konnten nicht geladen werden: "+errText(e);}
+  D.loading=false;D.loaded=Date.now();
+  render();
+}
+function taskEnsure(){const D=state.dtasks;if(!D.loading&&(!D.loaded||Date.now()-D.loaded>5*60e3))davTasksLoad();}
+async function taskSave(old,t){
+  const toDav=isDavList(t.cal),fromDav=isDavTask(old);
+  try{
+    if(toDav){
+      const raw=t.cal.slice(4);
+      const sameObj=fromDav&&old.dav.calRaw===raw;
+      const o=Object.assign(davTaskOpts(t),sameObj?{href:old.dav.href,etag:old.dav.etag}:{calendarId:raw});
+      /* sofort anzeigen, dann mit dem Server abgleichen */
+      const D=state.dtasks,tmp=Object.assign({},t,{dav:sameObj?old.dav:{href:"pending:"+uid(),calRaw:raw}});
+      if(!tmp.id||!String(tmp.id).startsWith("dt:"))tmp.id="dt:"+tmp.dav.href;
+      D.list=D.list.filter(x=>!old||x.id!==old.id).concat(tmp);render();
+      await DavCal.saveTask(o);
+      if(fromDav&&!sameObj)await DavCal.deleteTask({href:old.dav.href,etag:old.dav.etag});
+      if(old&&!fromDav)taskDeleteLocal(old.id);
+    }else{
+      const nt=Object.assign({},t);delete nt.dav;delete nt.repeat;
+      if(fromDav){nt.id=uid();taskSaveLocal(nt);await DavCal.deleteTask({href:old.dav.href,etag:old.dav.etag});state.dtasks.list=state.dtasks.list.filter(x=>x.id!==old.id);}
+      else taskSaveLocal(nt);
+      return true;
+    }
+  }catch(e){
+    if(e&&e.needAuth){SOURCES.dav.st.needAuth=true;toast(authMsg(SOURCES.dav));}
+    else toast("Aufgabe: "+errText(e));
+    davTasksLoad(true);return false;
+  }
+  davTasksLoad(true);return true;
+}
+async function taskRemove(t){
+  if(!isDavTask(t)){taskDeleteLocal(t.id);return;}
+  state.dtasks.list=state.dtasks.list.filter(x=>x.id!==t.id);render();
+  try{await DavCal.deleteTask({href:t.dav.href,etag:t.dav.etag});}
+  catch(e){toast("Löschen fehlgeschlagen: "+errText(e));}
+  davTasksLoad(true);
+}
+function taskToggle(id){
+  const t=allTasks().find(x=>x.id===id)||state.tasks.get(id);if(!t)return;
+  const before=JSON.parse(JSON.stringify(t));
+  const nt=Object.assign({},t,{done:!t.done,doneAt:t.done?0:Date.now(),updated:Date.now()});
+  taskSave(t,nt);
+  if(nt.done)toast(`Erledigt: ${t.title||"Ohne Titel"}`,{label:"Rückgängig",fn:()=>{const cur=allTasks().find(x=>x.id===nt.id)||nt;taskSave(cur,Object.assign({},before,{dav:cur.dav,id:cur.id}));}});
+}
+/* --- Darstellung --- */
+function taskDueLabel(t){
+  const d=taskDue(t);if(!d)return "";
+  const t0=today0(),dd=startOfDay(d);
+  let s=sameDay(dd,t0)?"Heute":sameDay(dd,addDays(t0,1))?"Morgen":sameDay(dd,addDays(t0,-1))?"Gestern":`${WD_SHORT[wdIndex(dd)]}, ${dd.getDate()}. ${MON_SHORT[dd.getMonth()]}${dd.getFullYear()!==t0.getFullYear()?" "+dd.getFullYear():""}`;
+  if(!taskAllDay(t))s+=" "+hm(d);
+  return s;
+}
+function taskOverdue(t){
+  if(t.done||!t.due)return false;
+  const d=taskDue(t);return taskAllDay(t)?startOfDay(d)<today0():d<new Date();
+}
+const CHECK_SVG=`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+function taskRow(t,opts={}){
+  const L=tlistOf(t.cal);
+  const sub=[];
+  if(!opts.noDue&&t.due)sub.push(`<span class="${taskOverdue(t)?"late":""}">${esc(taskDueLabel(t))}</span>`);
+  else if(opts.noDue&&t.due&&!taskAllDay(t))sub.push(esc(hm(taskDue(t))));
+  sub.push(esc((isDavTask(t)?"🌐 ":"")+L.name));
+  if(t.prio)sub.push(`<span class="hi">! Hoch</span>`);
+  if(t.repeat)sub.push("↻");
+  if(t.notes)sub.push("✎");
+  return `<div class="task ${t.done?"done":""}" style="--c:${esc(L.color)}" data-act="topen" data-id="${esc(t.id)}"><button class="tcheck" data-act="tdone" data-id="${esc(t.id)}" aria-label="${t.done?"Als offen markieren":"Als erledigt markieren"}">${CHECK_SVG}</button><div class="tbody"><div class="t">${esc(t.title||"Ohne Titel")}</div><div class="s">${sub.join(" · ")}</div></div></div>`;
+}
+const taskSort=(a,b)=>{const da=taskDue(a),db=taskDue(b);if(da&&db&&+da!==+db)return da-db;if(!!da!==!!db)return da?-1:1;return (b.prio||0)-(a.prio||0)||String(a.title).localeCompare(String(b.title),"de");};
+function tasksOn(d,withOverdue){
+  return openTasks().filter(t=>{const x=taskDue(t);if(!x)return false;if(sameDay(x,d))return true;return withOverdue&&taskOverdue(t)&&startOfDay(x)<d;}).sort(taskSort);
+}
+function renderTasks(){
+  const D=state.dtasks,all=allTasks(),open=all.filter(t=>!t.done),done=all.filter(t=>t.done);
+  let h=`<div class="list tasks"><div class="ttabs"><div class="seg"><button data-act="ttab" data-tab="open" class="${state.taskTab==="open"?"on":""}">Offen${open.length?" ("+open.length+")":""}</button><button data-act="ttab" data-tab="done" class="${state.taskTab==="done"?"on":""}">Erledigt</button></div><button class="pill" data-act="tnew">+ Aufgabe</button></div>`;
+  if(D.error)h+=`<p class="hint warn">${esc(D.error)}</p>`;
+  if(state.taskTab==="done"){
+    const l=done.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,150);
+    h+=l.length?`<div class="box">${l.map(t=>taskRow(t)).join("")}</div>`:`<div class="empty">Noch nichts erledigt.</div>`;
+    return h+`</div>`;
+  }
+  const t0=today0(),groups=[["late","Überfällig"],["today","Heute"],["tomorrow","Morgen"],["week","Nächste 7 Tage"],["later","Später"],["none","Ohne Datum"]];
+  const by={};groups.forEach(([k])=>by[k]=[]);
+  for(const t of open.sort(taskSort)){
+    const d=taskDue(t);
+    if(!d)by.none.push(t);
+    else if(taskOverdue(t))by.late.push(t);
+    else{const dd=startOfDay(d);if(sameDay(dd,t0))by.today.push(t);else if(sameDay(dd,addDays(t0,1)))by.tomorrow.push(t);else if(dd<addDays(t0,8))by.week.push(t);else by.later.push(t);}
+  }
+  let any=false;
+  for(const [k,label] of groups){
+    if(!by[k].length)continue;any=true;
+    h+=`<h3 class="${k==="late"?"late":k==="today"?"today":""}">${label} <small>${by[k].length}</small></h3><div class="box">${by[k].map(t=>taskRow(t,{noDue:k==="today"||k==="tomorrow"})).join("")}</div>`;
+  }
+  if(!any)h+=`<div class="empty" style="padding:30px 4px">Keine offenen Aufgaben. 🎉<br>Tippe auf „+ Aufgabe“ oder schreib oben z. B. „Freitag Steuer abgeben“.</div>`;
+  if(!(SOURCES.dav.st.enabled&&SOURCES.dav.P()))h+=`<p class="hint" style="margin:18px 4px">Aufgaben werden auf diesem Gerät gespeichert. Mit einem CalDAV-Konto (z. B. Nextcloud) synchronisieren sie sich mit deinen anderen Geräten und Apps.</p>`;
+  else if(D.loading&&!D.list.length)h+=`<p class="hint" style="margin:18px 4px">Lade Aufgaben aus ${esc(SOURCES.dav.label())}…</p>`;
+  return h+`</div>`;
+}
+/* --- Editor --- */
+function openTaskEditor(id,opts={}){
+  const old=id?(allTasks().find(x=>x.id===id)||state.tasks.get(id)||state.dtasks.list.find(x=>x.id===id)):null;
+  if(id&&!old)return;
+  const src=old||opts.draft||{};
+  const due0=src.due||(opts.date?opts.date:"");
+  const lists=taskLists().filter(l=>l.writable!==false);
+  openModal(`<form class="sheet" id="tkform" autocomplete="off">
+    <div class="sheet-head"><button type="button" class="link" data-close>Abbrechen</button><h3>${old?"Aufgabe bearbeiten":"Neue Aufgabe"}</h3><button class="link strong" type="submit">Sichern</button></div>
+    <input class="big" id="t-title" placeholder="Was ist zu tun?" maxlength="200">
+    <div class="group">
+      ${old?`<label class="row"><span>Erledigt</span><input type="checkbox" class="switch" id="t-done"></label>`:""}
+      <label class="row"><span>Fälligkeitsdatum</span><input type="checkbox" class="switch" id="t-hasdue"></label>
+      <div class="row" id="r-tdate"><span>Fällig am</span><input type="date" id="t-d"></div>
+      <div class="row" id="r-ttime"><span>Uhrzeit</span><div class="dt"><input type="checkbox" class="switch" id="t-hastime" aria-label="Mit Uhrzeit"><input type="time" id="t-t"></div></div>
+    </div>
+    <div class="group">
+      <div class="row"><span>Liste</span><div class="calpick"><i id="t-calc"></i><select id="t-cal"><optgroup label="Tagwerk (nur dieses Gerät)">${state.cals.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</optgroup>${state.dtasks.lists.filter(l=>l.writable!==false).length?`<optgroup label="CalDAV-Konto (synchronisiert)">${state.dtasks.lists.filter(l=>l.writable!==false).map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("")}</optgroup>`:""}</select></div></div>
+      <div class="row"><span>Priorität</span><select id="t-prio"><option value="0">Normal</option><option value="1">Hoch</option></select></div>
+      <div id="r-tremind"><div class="row"><span>Erinnerungen</span><span class="rsum" id="t-rsum"></span></div><div class="rsel" id="t-remind"></div></div>
+    </div>
+    <div class="group"><textarea id="t-notes" placeholder="Notizen" rows="3" maxlength="5000"></textarea></div>
+    ${old&&old.repeat?`<p class="hint">Wiederkehrende Aufgabe aus dem CalDAV-Konto – die Wiederholung bleibt erhalten.</p>`:""}
+    ${old&&isDavTask(old)?`<p class="hint">🌐 Wird mit „${esc(tlistOf(old.cal).name)}“ synchronisiert.</p>`:""}
+    ${old?`<button type="button" class="danger" id="t-del">Aufgabe löschen</button>`:""}
+  </form>`);
+  const f=k=>$("#"+k,modal);
+  f("t-title").value=src.title||"";
+  if(old)f("t-done").checked=!!old.done;
+  const hasDue=!!due0,hasTime=hasDue&&String(due0).includes("T");
+  f("t-hasdue").checked=hasDue;
+  const d0=hasDue?parseLocal(due0):startOfDay(state.selected||today0());
+  f("t-d").value=ymd(d0);f("t-t").value=hasTime?hm(d0):"09:00";f("t-hastime").checked=hasTime;
+  f("t-notes").value=src.notes||"";
+  f("t-prio").value=String(src.prio?1:0);
+  const lid=src.cal&&lists.some(l=>l.id===src.cal)?src.cal:(old?old.cal:lastTaskList());
+  if(old&&!lists.some(l=>l.id===old.cal)){const o=document.createElement("option");o.value=old.cal;o.textContent=tlistOf(old.cal).name+" (schreibgeschützt)";f("t-cal").appendChild(o);}
+  f("t-cal").value=lid;if(f("t-cal").value!==lid)f("t-cal").value=lastTaskList();
+  let rem=old&&old.remind!==undefined?normRem(old.remind):null,remTouched=!!(old&&old.remind!==undefined);
+  const fill=()=>{
+    const hd=f("t-hasdue").checked,ht=f("t-hastime").checked;
+    f("r-tdate").style.display=hd?"":"none";f("r-ttime").style.display=hd?"":"none";
+    f("t-t").style.display=ht?"":"none";
+    f("t-calc").style.setProperty("--c",tlistOf(f("t-cal").value).color);
+    const box=f("r-tremind");
+    if(!hd||!isNative()){box.style.display="none";return;}
+    box.style.display="";
+    if(!remTouched||rem==null)rem=defTaskRemind(!ht);
+    const list=(ht?REMIND_T:REMIND_AD).filter(x=>x[0]!==null).map(x=>[x[0],x[0]===0?"Zur Fälligkeit":x[1].replace("vorher","vorher")]);
+    for(const m of rem)if(!list.some(x=>x[0]===m))list.push([m,remindLabel(m)]);
+    f("t-remind").innerHTML=list.map(([v,l])=>`<button type="button" class="rchip ${rem.includes(v)?"on":""}" data-m="${v}">${l}</button>`).join("");
+    f("t-rsum").textContent=remSummary(rem).replace("Zum Termin","Zur Fälligkeit");
+  };
+  f("t-remind").onclick=e=>{const b=e.target.closest(".rchip");if(!b)return;const m=+b.dataset.m;remTouched=true;rem=rem.includes(m)?rem.filter(x=>x!==m):normRem(rem.concat(m));b.classList.toggle("on",rem.includes(m));f("t-rsum").textContent=remSummary(rem).replace("Zum Termin","Zur Fälligkeit");};
+  f("t-hasdue").onchange=fill;
+  f("t-hastime").onchange=()=>{if(!remTouched)rem=null;fill();};
+  f("t-cal").onchange=fill;
+  fill();
+  if(!old)setTimeout(()=>f("t-title").focus(),60);
+  f("tkform").onsubmit=ev=>{
+    ev.preventDefault();
+    const hd=f("t-hasdue").checked&&f("t-d").value,ht=f("t-hastime").checked;
+    const due=hd?(ht?f("t-d").value+"T"+(f("t-t").value||"09:00"):f("t-d").value):"";
+    const done=old?f("t-done").checked:false;
+    const out={
+      id:old?old.id:uid(),title:f("t-title").value.trim()||"Ohne Titel",notes:f("t-notes").value.trim(),
+      due,done,doneAt:done?(old&&old.done&&old.doneAt?old.doneAt:Date.now()):0,prio:+f("t-prio").value,cal:f("t-cal").value,
+      ...(due&&(isNative()||remTouched)?{remind:normRem(rem||[])}:(old&&old.remind!==undefined&&due?{remind:old.remind}:{})),
+      created:old&&old.created?old.created:Date.now(),updated:Date.now()
+    };
+    if(old&&old.repeat)out.repeat=true;
+    state.lastTaskList=out.cal;lsSet("tagwerk:prefs",Object.assign(lsGet("tagwerk:prefs")||{},{lastTaskList:out.cal}));
+    closeModal();
+    taskSave(old,out).then(ok=>{if(ok&&!old)toast(`Aufgabe gesichert${out.due?" – fällig "+taskDueLabel(out).replace(/^(Heute|Morgen)/,m=>m.toLowerCase()):""}`);});
+  };
+  if(old)f("t-del").onclick=()=>{
+    const backup=JSON.parse(JSON.stringify(old));closeModal();taskRemove(old);
+    toast("Aufgabe gelöscht",isDavTask(old)?undefined:{label:"Rückgängig",fn:()=>taskSaveLocal(backup)});
+  };
+}
 /* ---------- Benachrichtigungen & Widget (Android) ---------- */
 const REMIND_T=[[null,"Keine"],[0,"Zum Termin"],[5,"5 Min. vorher"],[10,"10 Min. vorher"],[15,"15 Min. vorher"],[30,"30 Min. vorher"],[60,"1 Std. vorher"],[120,"2 Std. vorher"],[1440,"1 Tag vorher"]];
 const REMIND_AD=[[null,"Keine"],[-420,"Am Tag um 7:00"],[-540,"Am Tag um 9:00"],[360,"Am Vortag um 18:00"],[900,"Am Vortag um 9:00"]];
@@ -1846,15 +2237,28 @@ async function doSchedule(){
     if(at<Date.now()+5000||at>to.getTime())continue;
     list.push({id:hashId("t|"+o.key),title:"🚗 Zeit zum Losfahren: "+o.title,body:`Fahrzeit ca. ${fmtMin(t.min)} · Termin ${relDay(o.start).toLowerCase()==="heute"?"":relDay(o.start)+" "}um ${hm(o.start)} Uhr · ${o.ev.location}`,schedule:{at:new Date(at),allowWhileIdle:true},channelId:"erinnerungen",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",extra:{date:ymd(o.start)},isExactNotification:!!N.exact,autoCancel:true});
   }
+  if(N.remind)for(const t of openTasks()){
+    if(!t.due)continue;
+    const d=taskDue(t),ad=taskAllDay(t);
+    const base=ad?startOfDay(d).getTime():d.getTime();
+    const when=ad?`Fällig ${relDay(d).toLowerCase()==="heute"?"heute":relDay(d)}`:`Fällig ${relDay(d).toLowerCase()==="heute"?"heute":relDay(d)} um ${hm(d)} Uhr`;
+    for(const r of effTaskRemind(t)){
+      const at=base-r*60000;
+      if(at<Date.now()+5000||at>to.getTime())continue;
+      list.push({id:hashId("k|"+t.id+"|"+r),title:"☐ "+(t.title||"Aufgabe"),body:when+(t.prio?" · Hohe Priorität":""),schedule:{at:new Date(at),allowWhileIdle:true},channelId:"erinnerungen",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",extra:{date:ymd(d)},isExactNotification:!!N.exact,autoCancel:true});
+    }
+  }
   if(N.daily){
     const [hh,mm]=String(N.dailyAt||"07:00").split(":").map(Number);
     for(let i=0;i<14;i++){
       const d=addDays(from,i),at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh||0,mm||0);
       if(at<=now)continue;
       const day=byDay(occ,d,1)[0].filter(o=>o.allDay||sameDay(o.start,d));
-      if(!day.length)continue;
-      const lines=day.map(o=>`${o.allDay?"ganztägig":hm(o.start)}  ${o.title}`);
-      list.push({id:hashId("d|"+ymd(d)),title:day.length===1?`Heute: ${day[0].title}`:`Heute: ${day.length} Termine`,body:lines.slice(0,3).join(" · ")+(lines.length>3?" …":""),largeBody:lines.join("\n"),
+      const tk=openTasks().filter(t=>{const x=taskDue(t);return x&&sameDay(x,d);});
+      if(!day.length&&!tk.length)continue;
+      const lines=day.map(o=>`${o.allDay?"ganztägig":hm(o.start)}  ${o.title}`).concat(tk.map(t=>`☐ ${t.title||"Aufgabe"}`));
+      const ttl=day.length===1&&!tk.length?`Heute: ${day[0].title}`:[day.length?day.length+(day.length===1?" Termin":" Termine"):"",tk.length?tk.length+(tk.length===1?" Aufgabe":" Aufgaben"):""].filter(Boolean).join(", ");
+      list.push({id:hashId("d|"+ymd(d)),title:ttl.startsWith("Heute")?ttl:"Heute: "+ttl,body:lines.slice(0,3).join(" · ")+(lines.length>3?" …":""),largeBody:lines.join("\n"),
         schedule:{at,allowWhileIdle:true},channelId:"tagesuebersicht",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",extra:{date:ymd(d)},isExactNotification:!!N.exact,autoCancel:true});
     }
   }
@@ -1951,7 +2355,7 @@ document.addEventListener("change",e=>{
   if((N.remind||N.daily)&&N.perm!=="granted")notifCheckPerm("force").then(render);
   e.target.blur();render();
 });
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&isNative())notifCheckPerm(false).then(()=>{_wgSig="";render();});});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")taskEnsure();if(document.visibilityState==="visible"&&isNative())notifCheckPerm(false).then(()=>{_wgSig="";render();});});
 
 /* ---------- Farbdesigns ---------- */
 function renderTheme(){
@@ -2503,9 +2907,9 @@ async function copyToAccount(evs,tgtId){
 
 /* ---------- Backup ---------- */
 function openBackup(){
-  const data=JSON.stringify({app:"tagwerk",v:1,exported:new Date().toISOString(),cals:state.cals,holidays:state.holidays,events:[...state.events.values()]});
+  const data=JSON.stringify({app:"tagwerk",v:1,exported:new Date().toISOString(),cals:state.cals,holidays:state.holidays,events:[...state.events.values()],tasks:[...state.tasks.values()]});
   openModal(`<div class="sheet"><div class="sheet-head"><span></span><h3>Backup erstellen</h3><button class="link strong" data-close>Fertig</button></div>
-    <p class="hint">Kopiere diesen Text und bewahre ihn sicher auf (z. B. als Notiz oder E-Mail an dich). Damit holst du alle ${state.events.size} Termine auf ein neues Gerät.</p>
+    <p class="hint">Kopiere diesen Text und bewahre ihn sicher auf (z. B. als Notiz oder E-Mail an dich). Damit holst du alle ${state.events.size} Termine${state.tasks.size?" und "+state.tasks.size+" Aufgaben":""} auf ein neues Gerät.</p>
     <div class="group"><textarea class="mono" id="b-txt" rows="8" readonly></textarea></div>
     <div class="choice"><button id="b-copy">In die Zwischenablage kopieren</button></div></div>`);
   const ta=$("#b-txt",modal);ta.value=data;
@@ -2522,7 +2926,8 @@ function openRestore(){
     closeModal();
     if(Array.isArray(d.cals)&&d.cals.length){for(const c of d.cals){if(!state.cals.some(x=>x.id===c.id))state.cals.push(c);}state.holidays=d.holidays!==false;saveSettings();}
     let n=0;for(const ev of d.events){if(ev&&ev.id&&ev.start&&ev.end){saveEvent(ev);n++;}}
-    toast(n+" Termine eingespielt");
+    let k=0;if(Array.isArray(d.tasks))for(const t of d.tasks){if(t&&t.id&&!t.dav){taskSaveLocal(t);k++;}}
+    toast(n+" Termine"+(k?" und "+k+" Aufgaben":"")+" eingespielt");
   };
 }
 
@@ -2567,15 +2972,31 @@ function parseQuick(text){
   let title=t.replace(/\s+/g," ").trim().replace(/^(am|um|ab|von)\s/i,"").replace(/\s(am|um|ab)$/i,"").replace(/[\s,;:–-]+$/,"").trim();
   if(!title)return null;
   title=title.charAt(0).toUpperCase()+title.slice(1);
+  const dated=!!date||sh!==null;
   if(!date)date=T;
   const allDay=sh===null;
   let s,e;
   if(allDay){s=startOfDay(date);e=new Date(s);}
   else{s=new Date(date.getFullYear(),date.getMonth(),date.getDate(),sh,sm);e=eh!==null?new Date(date.getFullYear(),date.getMonth(),date.getDate(),eh,em):new Date(s.getTime()+3600000);if(e<=s)e=new Date(s.getTime()+3600000);}
-  return {title,allDay,start:toLocal(s),end:toLocal(e),repeat,location:loc,cal:(cal||calOf(lastCal())).id};
+  return {title,allDay,start:toLocal(s),end:toLocal(e),repeat,location:loc,cal:(cal||calOf(lastCal())).id,dated,calHint:cal?cal.id:null};
 }
 const qa=$("#qa"),qaPrev=$("#qa-prev"),qaGo=$("#qa-go");
+const TASK_PFX=/^\s*(aufgabe|todo|to-do|erledigen)\s*[:\-–]?\s+/i;
+function quickTask(text){
+  const asTask=state.view==="tasks"||TASK_PFX.test(text);
+  if(!asTask)return null;
+  const p=parseQuick(text.replace(TASK_PFX,""));if(!p)return null;
+  const L=taskLists();
+  const cal=p.calHint&&L.some(l=>l.id===p.calHint)?p.calHint:lastTaskList();
+  return {title:p.title,due:p.dated?(p.allDay?p.start.slice(0,10):p.start):"",cal,notes:p.location?"Ort: "+p.location:""};
+}
 function updateQuick(){
+  const qt=qa.value.trim()?quickTask(qa.value):null;
+  if(qt){
+    qaGo.disabled=false;
+    qaPrev.innerHTML=`<b>${esc(qt.title)}</b><span class="tag">☐ Aufgabe</span>${qt.due?`<span class="tag">fällig ${esc(taskDueLabel(qt))}</span>`:`<span class="tag">ohne Datum</span>`}<span class="tag" style="color:${esc(tlistOf(qt.cal).color)}">● ${esc(tlistOf(qt.cal).name)}</span>`;
+    qaPrev.classList.add("show");return;
+  }
   const p=qa.value.trim()?parseQuick(qa.value):null;
   qaGo.disabled=!p;
   if(!p){qaPrev.classList.remove("show");qaPrev.innerHTML="";return;}
@@ -2585,6 +3006,13 @@ function updateQuick(){
   qaPrev.classList.add("show");
 }
 function commitQuick(){
+  const qt=quickTask(qa.value);
+  if(qt){
+    const t={id:uid(),...qt,done:false,doneAt:0,prio:0,created:Date.now(),updated:Date.now()};
+    qa.value="";updateQuick();
+    taskSave(null,t).then(ok=>{if(ok)toast(`Aufgabe: ${t.title}`,{label:"Bearbeiten",fn:()=>{const x=allTasks().find(y=>y.id===t.id||(y.title===t.title&&y.created===t.created))||state.tasks.get(t.id);if(x)openTaskEditor(x.id);}});});
+    return;
+  }
   const p=parseQuick(qa.value);if(!p)return;
   const ev={id:uid(),...p,notes:"",until:"",exdates:[],created:Date.now(),updated:Date.now()};
   qa.value="";updateQuick();
@@ -2634,7 +3062,11 @@ document.addEventListener("click",e=>{
     case "pick":{const pd=parseLocal(d);if(sameDay(pd,state.selected)&&window.matchMedia("(min-width:761px)").matches){openEditor(null,{date:d});break;}state.selected=pd;if(pd.getMonth()!==state.cursor.getMonth())state.cursor=new Date(pd);render();break;}
     case "goday":goDate(parseLocal(d),"day");break;
     case "open":e.stopPropagation();openEditor(el.dataset.id,{date:d});break;
-    case "new":openEditor(null,{date:d||ymd(state.selected)});break;
+    case "new":if(state.view==="tasks"&&!state.search){openTaskEditor(null,{});break;}openEditor(null,{date:d||ymd(state.selected)});break;
+    case "tnew":e.stopPropagation();openTaskEditor(null,{date:d||""});break;
+    case "topen":e.stopPropagation();openTaskEditor(el.dataset.id);break;
+    case "tdone":e.stopPropagation();taskToggle(el.dataset.id);break;
+    case "ttab":state.taskTab=el.dataset.tab;render();break;
     case "newallday":openEditor(null,{date:d,allDay:true});break;
     case "slot":{const r=el.getBoundingClientRect();const mins=Math.max(0,Math.min(23*60+30,Math.floor((e.clientY-r.top)/H()*2)*30));state.selected=parseLocal(d);openEditor(null,{date:d,minutes:mins});break;}
     case "togglecal":{if(e.target.closest(".edit"))break;const c=state.cals.find(x=>x.id===el.dataset.id);if(c){c.visible=c.visible===false;saveSettings();}break;}
@@ -2655,7 +3087,7 @@ document.addEventListener("keydown",e=>{
   if(k==="arrowleft")nav(-1);else if(k==="arrowright")nav(1);
   else if(k==="t")goDate(today0());
   else if(k==="n"){e.preventDefault();openEditor(null,{date:ymd(state.selected)});}
-  else if(k==="m"||k==="w"||k==="d"||k==="l"){state.view={m:"month",w:"week",d:"day",l:"list"}[k];savePrefs();render();}
+  else if(k==="m"||k==="w"||k==="d"||k==="l"||k==="a"){state.view={m:"month",w:"week",d:"day",l:"list",a:"tasks"}[k];savePrefs();render();}
   else if(k==="/"){e.preventDefault();search.focus();}
 });
 setInterval(()=>{if(modal.hidden&&(state.view==="week"||state.view==="day"))render();},60000);

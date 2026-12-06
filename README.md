@@ -29,7 +29,8 @@ Eigenständige Kalender-App mit eigenem Design.
 - **Schnell eintragen** in normaler Sprache, z. B. `Morgen 15 Uhr Zahnarzt Hauptstraße 5, 10115 Berlin`
 - Adressen (Straße + Hausnummer, PLZ + Ort) werden erkannt
 - **Navigation:** Tippen auf das Pfeil-Symbol öffnet die Route in Google Maps (auf Android zusätzlich „Andere Navi-App“, z. B. Waze oder OsmAnd)
-- Wiederkehrende Termine, eigene Kalender mit Farben, Suche, dunkles Design
+- Wiederkehrende Termine, eigene Kalender mit Farben, Suche, Farbdesigns (hell/dunkel, eigene Akzentfarbe)
+- **Aufgaben:** To-dos mit Fälligkeit, Uhrzeit, Priorität und Erinnerungen; eigene Ansicht „Aufgaben“, fällige Aufgaben auch im Tag, in der Liste und im Monat. Schnell eintragen mit `Aufgabe: Freitag Steuer abgeben`. Mit einem CalDAV-Konto (z. B. Nextcloud) werden sie als VTODO synchronisiert – sichtbar auch in Nextcloud Tasks, Thunderbird oder Tasks.org
 - **Handy-Konten (Android):** zeigt und bearbeitet die Termine aller Kalender-Konten auf dem Handy
   (Google, Samsung, Outlook/Exchange, CalDAV über DAVx⁵ …) – Synchronisation in beide Richtungen
   übernimmt Android. Vorhandene Tagwerk-Termine lassen sich in ein Konto übertragen.
