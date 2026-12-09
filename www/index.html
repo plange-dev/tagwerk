@@ -190,6 +190,49 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .chip.tchip i{border-radius:50%;background:transparent!important;border:1.5px solid var(--c)}
 .dots i.tk{background:transparent!important;border:1.5px solid var(--c);box-sizing:border-box}
 .hint.warn{color:#D9443F}
+/* Bereiche: Kalender · Aufgaben · Notizen */
+.areas{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:3px}
+.areas button{display:flex;align-items:center;gap:6px;border:0;background:transparent;height:32px;padding:0 12px;border-radius:10px;color:var(--muted);font-weight:600;cursor:pointer;font:inherit;font-size:14px}
+.areas button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.areas button.on svg{color:var(--accent)}
+body[data-area="tasks"] .top .nav,body[data-area="tasks"] #seg,body[data-area="notes"] .top .nav,body[data-area="notes"] #seg,body[data-area="notes"] .quickwrap{display:none!important}
+/* Notizen */
+.notes{padding:4px 20px 110px}
+.nsync{font-size:13px;color:var(--muted)}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
+.ncard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-height:108px;cursor:pointer;color:var(--ink);font:inherit}
+.ncard:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.ncard.pin{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.ncard b{font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+.ncard .nsnip{color:var(--muted);font-size:13.5px;line-height:1.4;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ncard small{color:var(--muted);font-size:12px}
+.sheet.note{max-width:760px;width:100%;min-height:min(86vh,760px);display:flex;flex-direction:column}
+.ntools{display:flex;gap:4px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.ntools button{min-width:36px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;font-size:14px}
+.ntools.ro [data-md]{opacity:.35;pointer-events:none}
+.ntools #n-pin.on{background:color-mix(in srgb,var(--accent) 18%,var(--panel));border-color:var(--accent)}
+.ntext{flex:1;width:100%;min-height:52vh;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:14px;font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;outline:none}
+.md{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 18px 14px;min-height:52vh;overflow:auto;font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
+.md h2,.md h3,.md h4{margin:14px 0 6px;line-height:1.25}.md h2{font-size:22px}.md h3{font-size:18px}.md h4,.md h5,.md h6{font-size:16px}
+.md p{margin:8px 0}.md ul,.md ol{margin:6px 0;padding-left:22px}.md li{margin:3px 0}
+.md ul.chk{list-style:none;padding-left:2px}.md ul.chk li{display:flex;gap:10px;align-items:flex-start}
+.md ul.chk li.on span{color:var(--muted);text-decoration:line-through}
+.mdchk{flex:none;width:22px;height:22px;margin-top:1px;border-radius:6px;border:2px solid var(--accent);background:transparent;color:#fff;font-size:13px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+li.on>.mdchk{background:var(--accent)}
+.md blockquote{margin:8px 0;padding:4px 12px;border-left:3px solid var(--accent);color:var(--muted)}
+.md code{background:var(--soft);border-radius:5px;padding:1px 5px;font-size:.92em}
+.md pre{background:var(--soft);border-radius:10px;padding:10px 12px;overflow:auto}.md pre code{background:none;padding:0}
+.md hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.md a{color:var(--accent)}
+@media (max-width:760px){
+  .areas{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));gap:0;order:9}
+  .areas button{flex:1;flex-direction:column;gap:2px;height:52px;font-size:11.5px;border-radius:12px}
+  .areas button.on{background:transparent;box-shadow:none;color:var(--accent)}
+  #view{padding-bottom:calc(70px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))}
+  body .fab{bottom:calc(86px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))}
+  .notes{padding:4px 12px 120px}.ngrid{grid-template-columns:1fr 1fr;gap:8px}.ncard{padding:12px;min-height:96px}
+  .sheet.note{min-height:92vh}.ntext,.md{min-height:58vh}
+}
 .dev-ok{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#2FA27A 14%,transparent);color:#2FA27A;font-weight:600;font-size:13.5px}
 .verbadge.upd{background:var(--accent);color:#fff}
 .updnotes{padding:4px 14px 12px;font-size:13.5px}.updnotes b{display:block;margin-bottom:4px}.updnotes div{color:var(--muted);max-height:160px;overflow:auto}
@@ -458,8 +501,12 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
         <button data-act="view" data-v="week">Woche</button>
         <button data-act="view" data-v="day">Tag</button>
         <button data-act="view" data-v="list">Liste</button>
-        <button data-act="view" data-v="tasks">Aufgaben</button>
       </div>
+      <nav class="areas" id="areas" aria-label="Bereiche">
+        <button data-act="area" data-a="cal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Kalender</span></button>
+        <button data-act="area" data-a="tasks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.9-5.3"/></svg><span>Aufgaben</span></button>
+        <button data-act="area" data-a="notes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4v13H6z"/><path d="M14.5 3.5V8H19M9 12.5h7M9 16h5"/></svg><span>Notizen</span></button>
+      </nav>
       <label class="search" id="searchbox"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--muted);flex:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="search" placeholder="Suchen" autocomplete="off"><button type="button" data-act="clearsearch" aria-label="Suche leeren">✕</button></label>
     </div>
     <div class="quickwrap">
@@ -560,7 +607,7 @@ const SWATCHES=["#E0703A","#D9443F","#E3A72F","#8BAA3A","#2FA27A","#2A9DB5","#3B
 const today0=()=>startOfDay(new Date());
 const prefs=lsGet("tagwerk:prefs")||{};
 const state={
-  view:["year","month","week","day","list","tasks"].includes(prefs.view)?prefs.view:"month",
+  view:["year","month","week","day","list","tasks","notes"].includes(prefs.view)?prefs.view:"month",
   cursor:today0(), selected:today0(), mini:new Date(today0().getFullYear(),today0().getMonth(),1),
   events:new Map(), cals:DEFAULT_CALS.map(c=>({...c})), holidays:true, search:"", lastCal:prefs.lastCal||null
 };
@@ -579,11 +626,11 @@ function writeError(e){
   else toast("Speichern fehlgeschlagen. Bitte versuche es später erneut.");
 }
 function setStatus(text,kind){const el=$("#status");el.className="status "+(kind||"");el.querySelector("span").textContent=text;}
-function localSave(){lsSet("tagwerk:data",{events:[...state.events.values()],cals:state.cals,holidays:state.holidays,tasks:[...state.tasks.values()]});}
+function localSave(){lsSet("tagwerk:data",{events:[...state.events.values()],cals:state.cals,holidays:state.holidays,tasks:[...state.tasks.values()],notes:[...(state.notes||new Map()).values()]});}
 function goLocal(){
   S.mode="local";
   const d=lsGet("tagwerk:data");
-  if(d){ if(Array.isArray(d.events))state.events=new Map(d.events.map(e=>[e.id,e])); if(Array.isArray(d.tasks))state.tasks=new Map(d.tasks.filter(t=>t&&t.id).map(t=>[t.id,t])); if(Array.isArray(d.cals)&&d.cals.length)state.cals=d.cals; state.holidays=d.holidays!==false; }
+  if(d){ if(Array.isArray(d.events))state.events=new Map(d.events.map(e=>[e.id,e])); if(Array.isArray(d.tasks))state.tasks=new Map(d.tasks.filter(t=>t&&t.id).map(t=>[t.id,t])); if(Array.isArray(d.notes))state.notes=new Map(d.notes.filter(n=>n&&n.id).map(n=>[n.id,n])); if(Array.isArray(d.cals)&&d.cals.length)state.cals=d.cals; state.holidays=d.holidays!==false; }
   setStatus("Auf diesem Gerät gespeichert – Backup unter Optionen","ok"); render();
 }
 async function initStore(){
@@ -599,6 +646,8 @@ async function initStore(){
   S.evCol=db.doc("data/users/"+id+"/cal").collection("events");
   S.setRef=db.doc("data/users/"+id+"/settings");
   S.tkCol=db.doc("data/users/"+id+"/cal").collection("tasks");
+  S.ntCol=db.doc("data/users/"+id+"/cal").collection("notes");
+  S.ntCol.onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>{const x=d.data();if(x)m.set(d.id,Object.assign(JSON.parse(JSON.stringify(x)),{id:d.id}));});state.notes=m;render();},()=>{});
   S.tkCol.onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>{const x=d.data();if(x)m.set(d.id,Object.assign(JSON.parse(JSON.stringify(x)),{id:d.id}));});state.tasks=m;render();},()=>{});
   setStatus("Synchronisiere…");
   const timer=setTimeout(()=>setStatus("Server noch nicht erreichbar – Anzeige evtl. veraltet","warn"),10000);
@@ -732,14 +781,19 @@ function render(){
   $("#opt-hol").checked=state.holidays;
   renderCals(); renderSubs(); subsEnsure(); renderMini(); renderDev(); devEnsureView(); taskEnsure(); renderNotif(); applySecs(); notifSchedule();
   const v=$("#view");
-  if(state.search.trim())v.innerHTML=renderSearch();
+  if(state.search.trim()&&state.view!=="notes")v.innerHTML=renderSearch();
   else if(state.view==="month")v.innerHTML=renderMonth();
   else if(state.view==="year")v.innerHTML=renderYear();
   else if(state.view==="week")v.innerHTML=renderTimeGrid(Array.from({length:7},(_,i)=>addDays(startOfWeek(state.cursor),i)));
   else if(state.view==="day")v.innerHTML=renderTimeGrid([startOfDay(state.cursor)]);
   else if(state.view==="tasks")v.innerHTML=renderTasks();
+  else if(state.view==="notes"){v.innerHTML=renderNotes();if(state.notesSync.enabled&&!state.noteSyncing&&Date.now()-(state.notesSync.last||0)>120e3&&Date.now()-(state.notesSync.tried||0)>60e3){state.notesSync.tried=Date.now();setTimeout(notesSync,50);}}
   else v.innerHTML=renderList();
   document.body.classList.toggle("tasksview",state.view==="tasks"&&!state.search.trim());
+  const area=state.view==="tasks"?"tasks":state.view==="notes"?"notes":"cal";
+  if(area==="cal")state.lastCalView=state.view;
+  document.body.dataset.area=area;
+  document.querySelectorAll("#areas button").forEach(b=>b.classList.toggle("on",b.dataset.a===area));
   $("#qa").placeholder=state.view==="tasks"?"Neue Aufgabe – z. B. „Freitag Steuer abgeben“":"Schnell eintragen – z. B. „Freitag 15 Uhr Zahnarzt“";
   const key=state.view+(state.search?"s":"");
   if(key!==lastView){lastView=key;v.scrollTop=(state.view==="week"||state.view==="day")&&!state.search?7*H()-8:0;}
@@ -752,6 +806,7 @@ function periodTitle(){
   if(state.view==="day")return `${fmtDayLong(c)} <small>KW ${isoWeek(c)} · ${c.getFullYear()}</small>`;
   if(state.view==="year")return `${c.getFullYear()} <small>Jahresübersicht</small>`;
   if(state.view==="tasks"){const n=openTasks().length;return `Aufgaben <small>${n?n+" offen":"alles erledigt"}</small>`;}
+  if(state.view==="notes"){const n=state.notes.size;return `Notizen <small>${n?n+(n===1?" Notiz":" Notizen"):""}</small>`;}
   return `Ab ${c.getDate()}. ${MONTHS[c.getMonth()]} <small>${c.getFullYear()}</small>`;
 }
 function renderCals(){
@@ -893,6 +948,8 @@ function renderSearch(){
   } else h+=`<div class="empty">Nichts gefunden.</div>`;
   const tres=allTasks().filter(t=>[t.title,t.notes].some(x=>x&&String(x).toLowerCase().includes(q))).sort(taskSort);
   if(tres.length)h+=`<h3>${tres.length} ${tres.length===1?"Aufgabe":"Aufgaben"}</h3><div class="box">${tres.map(t=>taskRow(t)).join("")}</div>`;
+  const nres=[...state.notes.values()].filter(n=>String(n.text||"").toLowerCase().includes(q));
+  if(nres.length)h+=`<h3>${nres.length} ${nres.length===1?"Notiz":"Notizen"}</h3><div class="ngrid">${nres.map(n=>`<button class="ncard" data-act="nopen" data-id="${esc(n.id)}"><b>${esc(noteTitle(n))}</b><span class="nsnip">${esc(noteSnippet(n))}</span></button>`).join("")}</div>`;
   return h+`</div>`;
 }
 
@@ -900,7 +957,7 @@ function renderSearch(){
 function syncMini(){state.mini=new Date(state.cursor.getFullYear(),state.cursor.getMonth(),1);}
 function nav(dir){
   const c=state.cursor;
-  if(state.view==="tasks")return;
+  if(state.view==="tasks"||state.view==="notes")return;
   if(state.view==="year"){state.cursor=new Date(c.getFullYear()+dir,c.getMonth(),1);if(state.cursor.getFullYear()===today0().getFullYear())state.cursor=today0();syncMini();render();return;}
   if(state.view==="month"){state.cursor=new Date(c.getFullYear(),c.getMonth()+dir,1);if(state.cursor.getMonth()===today0().getMonth()&&state.cursor.getFullYear()===today0().getFullYear())state.cursor=today0();state.selected=new Date(state.cursor);}
   else if(state.view==="week"){state.cursor=addDays(c,7*dir);state.selected=state.cursor;}
@@ -2005,7 +2062,30 @@ const DavCal=(()=>{
     }
     return out;
   }
+  /* --- WebDAV-Dateien (Notizen-Ordner) --- */
+  async function webdavList(url){
+    const body=`<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:getetag/><d:getlastmodified/><d:resourcetype/></d:prop></d:propfind>`;
+    const r=await http("PROPFIND",url,{headers:{"Depth":"1","Content-Type":"application/xml; charset=utf-8"},body});
+    if(r.status===401)throw authErr();
+    if(r.status===404)throw Object.assign(new Error("Ordner nicht gefunden"),{status:404});
+    if(r.status!==207)throw new Error("Notizen-Ordner: HTTP "+r.status);
+    const doc=xml(r.text),self=abs(url,url);
+    return kids(doc,NS.d,"response").map(x=>({href:abs(txt(x,NS.d,"href"),r.url||url),etag:txt(x,NS.d,"getetag"),mtime:Date.parse(txt(x,NS.d,"getlastmodified"))||0,dir:!!one(x,NS.d,"collection")}))
+      .filter(f=>!f.dir&&f.href!==self&&/\.(md|txt)$/i.test(decodeURIComponent(f.href)));
+  }
+  async function webdavMkcol(url){const r=await http("MKCOL",url,{});if(r.status===401)throw authErr();if(r.status>=300&&r.status!==405)throw new Error("Ordner konnte nicht angelegt werden (HTTP "+r.status+").");}
+  async function webdavGet(href){const r=await http("GET",href,{});if(r.status===401)throw authErr();if(r.status!==200)throw new Error("Notiz laden: HTTP "+r.status);return r.text||"";}
+  async function webdavPut(href,text,etag,isNew){
+    const h={"Content-Type":"text/markdown; charset=utf-8"};if(etag)h["If-Match"]=etag;else if(isNew)h["If-None-Match"]="*";
+    const r=await http("PUT",href,{headers:h,body:text});
+    if(r.status===401)throw authErr();
+    if(r.status===412)throw new Error("Eine Notiz wurde inzwischen woanders geändert – bitte erneut synchronisieren.");
+    if(r.status>=300)throw new Error("Notiz speichern: HTTP "+r.status);
+  }
+  async function webdavDelete(href,etag){const h={};if(etag)h["If-Match"]=etag;const r=await http("DELETE",href,{headers:h});if(r.status===401)throw authErr();}
+  async function webdavMove(href,dest,etag){const h={"Destination":dest,"Overwrite":"F"};if(etag)h["If-Match"]=etag;const r=await http("MOVE",href,{headers:h});if(r.status===401)throw authErr();if(r.status>=300)throw new Error("Umbenennen: HTTP "+r.status);}
   return {
+    webdavList,webdavMkcol,webdavGet,webdavPut,webdavDelete,webdavMove,
     listBirthdays,
     listTasks,saveTask,deleteTask,makeCalendar,updateCalendar,deleteCalendar,
     connect,listCalendars,listEventsInRange,createEvent,modifyEvent,deleteEvent,
@@ -2368,6 +2448,243 @@ function openTaskEditor(id,opts={}){
     const backup=JSON.parse(JSON.stringify(old));closeModal();taskRemove(old);
     toast("Aufgabe gelöscht",isDavTask(old)?undefined:{label:"Rückgängig",fn:()=>taskSaveLocal(backup)});
   };
+}
+/* ---------- Notizen (Markdown, lokal + WebDAV-Ordner) ---------- */
+state.notes=new Map();
+state.notesSync=Object.assign({enabled:false,url:"",last:0,error:null},lsGet("tagwerk:notesync")||{});
+state.notesDel=lsGet("tagwerk:notesdel")||[]; /* auf dem Server noch zu löschen */
+state.noteSyncing=false;
+function noteTitle(n){
+  const l=String(n.text||"").split(/\r?\n/).map(x=>x.trim()).find(x=>x&&!/^(-{3,}|\*{3,})$/.test(x))||"";
+  return l.replace(/^#{1,6}\s+/,"").replace(/^[-*+]\s+(\[[ xX]\]\s+)?/,"").replace(/[*_`~]/g,"").slice(0,80)||"Neue Notiz";
+}
+function noteSnippet(n){
+  const lines=String(n.text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  return lines.slice(1,3).map(x=>x.replace(/^#{1,6}\s+/,"").replace(/^[-*+]\s+\[[ xX]\]\s+/,"☐ ").replace(/^[-*+]\s+/,"• ").replace(/[*_`~]/g,"")).join(" · ").slice(0,140);
+}
+function noteChecks(n){const t=String(n.text||"");const all=(t.match(/^\s*[-*+]\s+\[[ xX]\]/gm)||[]).length,done=(t.match(/^\s*[-*+]\s+\[[xX]\]/gm)||[]).length;return all?{all,done}:null;}
+function notesPersistMeta(){lsSet("tagwerk:notesync",{enabled:state.notesSync.enabled,url:state.notesSync.url,last:state.notesSync.last,error:state.notesSync.error});lsSet("tagwerk:notesdel",state.notesDel);}
+function notePersist(n,del){
+  if(S.mode==="cloud"&&S.ntCol){
+    if(del)queue("n"+n.id,()=>withRetry(()=>S.ntCol.doc(n.id).delete())).catch(writeError);
+    else{const body=JSON.parse(JSON.stringify(n));delete body.id;queue("n"+n.id,()=>withRetry(()=>S.ntCol.doc(n.id).set(body))).catch(writeError);}
+  }else localSave();
+}
+function noteSave(n,opts={}){
+  n.updated=Date.now();if(state.notesSync.enabled)n.dirty=true;
+  state.notes.set(n.id,n);notePersist(n);
+  if(!opts.quiet)render();
+  if(state.notesSync.enabled&&!opts.noSync){clearTimeout(noteSave._t);noteSave._t=setTimeout(()=>notesSync(),2500);}
+}
+function noteDelete(n){
+  state.notes.delete(n.id);notePersist(n,true);
+  if(n.dav&&n.dav.href){state.notesDel.push({href:n.dav.href,etag:n.dav.etag});notesPersistMeta();}
+  render();if(state.notesSync.enabled)notesSync();
+}
+/* --- Markdown → HTML (bewusst klein: Überschriften, Listen, Checklisten, Zitate, Code, Links) --- */
+function mdInline(s){
+  const codes=[];
+  s=s.replace(/`([^`]+)`/g,(m,c)=>{codes.push(c);return "\u0000"+(codes.length-1)+"\u0000";});
+  s=esc(s);
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,(m,t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
+  s=s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,(m,p,u)=>`${p}<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+  s=s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/__([^_]+)__/g,"<b>$1</b>");
+  s=s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g,"$1<i>$2</i>").replace(/(^|[\s(])_([^_\s][^_]*)_/g,"$1<i>$2</i>");
+  s=s.replace(/~~([^~]+)~~/g,"<s>$1</s>");
+  return s.replace(/\u0000(\d+)\u0000/g,(m,i)=>`<code>${esc(codes[+i])}</code>`);
+}
+function md2html(text){
+  const L=String(text||"").replace(/\r\n?/g,"\n").split("\n");
+  let h="",list=null,para=[],i=0;
+  const flushP=()=>{if(para.length){h+=`<p>${para.map(mdInline).join("<br>")}</p>`;para=[];}};
+  const closeL=()=>{if(list){h+=`</${list}>`;list=null;}};
+  while(i<L.length){
+    const raw=L[i],t=raw.trim();let m;
+    if(/^```/.test(t)){flushP();closeL();const code=[];i++;while(i<L.length&&!/^```/.test(L[i].trim()))code.push(L[i++]);i++;h+=`<pre><code>${esc(code.join("\n"))}</code></pre>`;continue;}
+    if(!t){flushP();closeL();i++;continue;}
+    if((m=t.match(/^(#{1,6})\s+(.*)$/))){flushP();closeL();const lv=Math.min(m[1].length+1,6);h+=`<h${lv}>${mdInline(m[2])}</h${lv}>`;i++;continue;}
+    if(/^(-{3,}|\*{3,}|_{3,})$/.test(t)){flushP();closeL();h+="<hr>";i++;continue;}
+    if(t.startsWith(">")){flushP();closeL();const q=[];while(i<L.length&&L[i].trim().startsWith(">"))q.push(L[i++].trim().replace(/^>\s?/,""));h+=`<blockquote>${q.map(mdInline).join("<br>")}</blockquote>`;continue;}
+    if((m=raw.match(/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/))){flushP();if(list!=="ul class=\"chk\""){closeL();list="ul class=\"chk\"";h+=`<${list}>`;}const on=m[1]!==" ";h+=`<li class="${on?"on":""}"><button type="button" class="mdchk" data-line="${i}" aria-pressed="${on}" aria-label="${on?"Erledigt":"Offen"}">${on?"✓":""}</button><span>${mdInline(m[2])}</span></li>`;i++;continue;}
+    if((m=raw.match(/^\s*[-*+]\s+(.*)$/))){flushP();if(list!=="ul"){closeL();list="ul";h+="<ul>";}h+=`<li>${mdInline(m[1])}</li>`;i++;continue;}
+    if((m=raw.match(/^\s*\d+[.)]\s+(.*)$/))){flushP();if(list!=="ol"){closeL();list="ol";h+="<ol>";}h+=`<li>${mdInline(m[1])}</li>`;i++;continue;}
+    closeL();para.push(t);i++;
+  }
+  flushP();closeL();
+  return h.replace(/<\/(ul class="chk")>/g,"</ul>");
+}
+function toggleCheckLine(text,line){
+  const L=String(text).split("\n");
+  if(L[line]!=null)L[line]=L[line].replace(/^(\s*[-*+]\s+\[)([ xX])(\])/,(m,a,b,c)=>a+(b===" "?"x":" ")+c);
+  return L.join("\n");
+}
+/* --- Liste --- */
+function renderNotes(){
+  const q=state.search.trim().toLowerCase();
+  const list=[...state.notes.values()].filter(n=>!q||String(n.text||"").toLowerCase().includes(q))
+    .sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updated||0)-(a.updated||0));
+  const NS_=state.notesSync;
+  let h=`<div class="notes"><div class="ttabs"><div class="nsync">${NS_.enabled?(state.noteSyncing?"🌐 Synchronisiere…":NS_.error?`<span style="color:#D9443F">⚠️ ${esc(NS_.error)}</span>`:`🌐 Synchronisiert${NS_.last?" · "+hm(new Date(NS_.last)):""}`):"Nur auf diesem Gerät"} <button class="link" data-act="notesync" style="font-size:inherit">${NS_.enabled?"Einstellungen":"Synchronisieren…"}</button></div><button class="pill" data-act="nnew">+ Notiz</button></div>`;
+  if(!list.length)h+=q?`<div class="empty">Keine Notiz enthält „${esc(state.search)}“.</div>`:`<div class="empty" style="padding:30px 4px">Noch keine Notizen.<br>Tippe auf „+ Notiz“ – Überschriften, Listen und Checklisten schreibst du in Markdown, z. B. <code># Titel</code> oder <code>- [ ] Milch</code>.</div>`;
+  h+=`<div class="ngrid">`+list.map(n=>{const c=noteChecks(n);const d=new Date(n.updated||n.created||Date.now());
+    return `<button class="ncard ${n.pinned?"pin":""}" data-act="nopen" data-id="${esc(n.id)}"><b>${n.pinned?"📌 ":""}${esc(noteTitle(n))}</b><span class="nsnip">${esc(noteSnippet(n))}</span><small>${sameDay(d,today0())?"heute "+hm(d):d.toLocaleDateString("de-DE",{day:"numeric",month:"short",year:d.getFullYear()!==today0().getFullYear()?"numeric":undefined})}${c?` · ☑ ${c.done}/${c.all}`:""}${n.dirty&&NS_.enabled?" · ⏳":""}</small></button>`;}).join("")+`</div></div>`;
+  return h;
+}
+/* --- Editor --- */
+function openNoteEditor(id){
+  let n=id?state.notes.get(id):null;if(id&&!n)return;
+  const isNew=!n;
+  if(isNew)n={id:uid(),text:"",created:Date.now(),updated:Date.now(),pinned:false};
+  let mode=isNew?"edit":"view",dirty=false;
+  openModal(`<div class="sheet note" id="nform"><div class="sheet-head"><button type="button" class="link" id="n-done">Fertig</button><h3 id="n-h">${esc(isNew?"Neue Notiz":noteTitle(n))}</h3><button type="button" class="link strong" id="n-mode"></button></div>
+    <div class="ntools" id="n-tools">
+      <button type="button" data-md="h" title="Überschrift">H</button><button type="button" data-md="b" title="Fett"><b>B</b></button><button type="button" data-md="i" title="Kursiv"><i>I</i></button>
+      <button type="button" data-md="ul" title="Liste">•</button><button type="button" data-md="chk" title="Checkliste">☑</button><button type="button" data-md="link" title="Link">🔗</button>
+      <span style="flex:1"></span><button type="button" id="n-pin" title="Anheften">📌</button><button type="button" id="n-del" title="Löschen" style="color:#D9443F">🗑</button></div>
+    <textarea id="n-text" class="ntext" placeholder="# Titel&#10;&#10;Text, Listen mit - und Checklisten mit - [ ] …" spellcheck="true"></textarea>
+    <div class="md" id="n-view"></div>
+  </div>`);
+  const T=$("#n-text",modal),V=$("#n-view",modal),MB=$("#n-mode",modal);
+  T.value=n.text||"";
+  const paint=()=>{
+    const ed=mode==="edit";
+    T.style.display=ed?"":"none";V.style.display=ed?"none":"";$("#n-tools",modal).classList.toggle("ro",!ed);
+    MB.textContent=ed?"Ansehen":"Bearbeiten";
+    if(!ed)V.innerHTML=md2html(T.value)||`<p class="hint">Leer – tippe auf „Bearbeiten“.</p>`;
+    $("#n-pin",modal).classList.toggle("on",!!n.pinned);
+    if(ed)setTimeout(()=>{T.focus();},50);
+  };
+  const commit=(quiet)=>{
+    if(!dirty)return;dirty=false;
+    if(!T.value.trim()&&isNew&&!state.notes.has(n.id))return;
+    n.text=T.value;noteSave(n,{quiet});
+    $("#n-h",modal)&&($("#n-h",modal).textContent=noteTitle(n));
+  };
+  let tmr=null;
+  T.addEventListener("input",()=>{dirty=true;clearTimeout(tmr);tmr=setTimeout(()=>commit(true),900);});
+  MB.onclick=()=>{commit(true);mode=mode==="edit"?"view":"edit";paint();};
+  V.addEventListener("click",e=>{const b=e.target.closest(".mdchk");if(!b)return;T.value=toggleCheckLine(T.value,+b.dataset.line);dirty=true;commit(true);paint();});
+  $("#n-done",modal).onclick=()=>{clearTimeout(tmr);commit(false);closeModal();render();};
+  $("#n-pin",modal).onclick=()=>{n.pinned=!n.pinned;if(state.notes.has(n.id)||T.value.trim()){n.text=T.value;noteSave(n,{quiet:true});}paint();};
+  $("#n-del",modal).onclick=()=>{
+    clearTimeout(tmr);
+    if(!state.notes.has(n.id)){closeModal();return;}
+    const backup=JSON.parse(JSON.stringify(n));closeModal();noteDelete(n);
+    toast("Notiz gelöscht",state.notesSync.enabled?undefined:{label:"Rückgängig",fn:()=>{state.notes.set(backup.id,backup);notePersist(backup);render();}});
+  };
+  $("#n-tools",modal).addEventListener("click",e=>{
+    const b=e.target.closest("[data-md]");if(!b||mode!=="edit")return;
+    const k=b.dataset.md,s0=T.selectionStart,s1=T.selectionEnd,v=T.value,sel=v.slice(s0,s1);
+    const ls=v.lastIndexOf("\n",s0-1)+1;
+    let nv=v,c0=s0,c1=s1;
+    const linePrefix=p=>{nv=v.slice(0,ls)+p+v.slice(ls);c0=s0+p.length;c1=s1+p.length;};
+    if(k==="h")linePrefix("# ");
+    else if(k==="ul")linePrefix("- ");
+    else if(k==="chk")linePrefix("- [ ] ");
+    else if(k==="b"||k==="i"){const w=k==="b"?"**":"*";nv=v.slice(0,s0)+w+(sel||"Text")+w+v.slice(s1);c0=s0+w.length;c1=c0+(sel||"Text").length;}
+    else if(k==="link"){const t=sel||"Link";nv=v.slice(0,s0)+`[${t}](https://)`+v.slice(s1);c0=s0+t.length+3;c1=c0+8;}
+    T.value=nv;T.focus();T.setSelectionRange(c0,c1);dirty=true;clearTimeout(tmr);tmr=setTimeout(()=>commit(true),900);
+  });
+  /* Enter in einer Liste setzt die Liste fort */
+  T.addEventListener("keydown",e=>{
+    if(e.key!=="Enter"||e.shiftKey)return;
+    const p=T.selectionStart,v=T.value,ls=v.lastIndexOf("\n",p-1)+1,line=v.slice(ls,p);
+    const m=line.match(/^(\s*)([-*+]\s+\[[ xX]\]\s+|[-*+]\s+|(\d+)[.)]\s+)(.*)$/);if(!m)return;
+    e.preventDefault();
+    if(!m[4].trim()){T.value=v.slice(0,ls)+v.slice(p);T.setSelectionRange(ls,ls);}
+    else{let pre=m[2];if(/\[[ xX]\]/.test(pre))pre=pre.replace(/\[[xX]\]/,"[ ]");if(m[3])pre=(+m[3]+1)+". ";const ins="\n"+m[1]+pre;T.value=v.slice(0,p)+ins+v.slice(T.selectionEnd);T.setSelectionRange(p+ins.length,p+ins.length);}
+    dirty=true;clearTimeout(tmr);tmr=setTimeout(()=>commit(true),900);
+  });
+  paint();
+}
+/* --- Sync mit einem WebDAV-Ordner (z. B. Nextcloud „Notes“) --- */
+function notesDefaultUrl(){
+  const c=DavCal.creds&&DavCal.creds();if(!c||!c.home)return "";
+  const m=String(c.home).match(/^(https?:\/\/[^/]+(?:\/[^/]+)*?)\/remote\.php\/dav\/calendars\/([^/]+)\//);
+  return m?`${m[1]}/remote.php/dav/files/${m[2]}/Notes/`:"";
+}
+const noteFile=n=>(noteTitle(n).replace(/[\\/:*?"<>|#%]/g," ").replace(/\s+/g," ").trim().slice(0,70)||"Notiz")+".md";
+async function notesSync(){
+  const NS_=state.notesSync;
+  if(!NS_.enabled||state.noteSyncing)return;
+  if(!(SOURCES.dav.st.enabled&&SOURCES.dav.P())){NS_.error="Kein CalDAV-Konto verbunden";notesPersistMeta();render();return;}
+  let base=NS_.url||notesDefaultUrl();if(!base){NS_.error="Kein Notizen-Ordner eingestellt";notesPersistMeta();render();return;}
+  if(!base.endsWith("/"))base+="/";
+  state.noteSyncing=true;render();
+  try{
+    let list=await DavCal.webdavList(base).catch(async e=>{if(e&&e.status===404){await DavCal.webdavMkcol(base);return [];}throw e;});
+    /* 1. Löschungen hochladen */
+    const gone=state.notesDel.splice(0);
+    for(const d of gone){try{await DavCal.webdavDelete(d.href,d.etag);}catch(e){}}
+    list=list.filter(f=>!gone.some(d=>d.href===f.href));
+    const byHref=new Map(list.map(f=>[f.href,f]));
+    const known=new Set();
+    /* 2. Vorhandene Notizen abgleichen */
+    for(const n of [...state.notes.values()]){
+      if(n.dav&&n.dav.href){
+        const f=byHref.get(n.dav.href);known.add(n.dav.href);
+        if(!f){ /* auf dem Server gelöscht */
+          if(n.dirty){delete n.dav;}else{state.notes.delete(n.id);notePersist(n,true);continue;}
+        }else if(f.etag!==n.dav.etag){
+          const txt=await DavCal.webdavGet(f.href);
+          if(n.dirty&&txt!==n.text){ /* beidseitig geändert: beide behalten */
+            const copy={id:uid(),text:n.text,created:Date.now(),updated:Date.now(),pinned:n.pinned,dirty:true};
+            copy.text=copy.text.replace(/^(#\s+)?(.*)$/m,(m,h,t)=>(h||"")+t+" (Konflikt)");
+            state.notes.set(copy.id,copy);
+          }
+          n.text=txt;n.dav={href:f.href,etag:f.etag};n.dirty=false;n.updated=f.mtime||Date.now();state.notes.set(n.id,n);
+          continue;
+        }
+      }
+      if(n.dirty||!n.dav){
+        const want=base+encodeURIComponent(noteFile(n));
+        let href=n.dav&&n.dav.href;
+        if(href&&decodeURIComponent(href.split("/").pop())!==noteFile(n)){
+          const target=uniqueHref(want,byHref,href);
+          try{await DavCal.webdavMove(href,target,n.dav.etag);byHref.delete(href);href=target;}catch(e){}
+        }
+        if(!href)href=uniqueHref(want,byHref,null);
+        await DavCal.webdavPut(href,n.text||"",n.dav&&n.dav.href===href?n.dav.etag:null,!n.dav);
+        n.dav={href,etag:null};n.dirty=false;known.add(href);byHref.set(href,{href});
+      }
+    }
+    /* 3. Neue Dateien vom Server holen */
+    for(const f of list){
+      if(known.has(f.href)||[...state.notes.values()].some(n=>n.dav&&n.dav.href===f.href))continue;
+      let txt;try{txt=await DavCal.webdavGet(f.href);}catch(e){continue;}
+      /* wie Nextcloud Notizen: die erste Zeile ist der Titel – Inhalt bleibt unverändert */
+      const n={id:uid(),text:txt,created:f.mtime||Date.now(),updated:f.mtime||Date.now(),pinned:false,dav:{href:f.href,etag:f.etag}};
+      state.notes.set(n.id,n);
+    }
+    /* 4. ETags nachladen */
+    const fresh=await DavCal.webdavList(base);
+    const m2=new Map(fresh.map(f=>[f.href,f]));
+    for(const n of state.notes.values())if(n.dav&&n.dav.href&&!n.dav.etag&&m2.has(n.dav.href))n.dav.etag=m2.get(n.dav.href).etag;
+    NS_.last=Date.now();NS_.error=null;
+  }catch(e){NS_.error=errText(e);}
+  state.noteSyncing=false;localSave();notesPersistMeta();render();
+}
+function uniqueHref(want,byHref,own){
+  if(!byHref.has(want)||want===own)return want;
+  const b=want.replace(/\.md$/,"");for(let i=2;i<99;i++){const h=b+encodeURIComponent(` (${i})`)+".md";if(!byHref.has(h)||h===own)return h;}
+  return b+"-"+uid()+".md";
+}
+function openNotesSync(){
+  const NS_=state.notesSync,dav=SOURCES.dav.st.enabled&&SOURCES.dav.P(),def=notesDefaultUrl();
+  openModal(`<form class="sheet" id="nsform"><div class="sheet-head"><button type="button" class="link" data-close>Abbrechen</button><h3>Notizen synchronisieren</h3><button class="link strong" type="submit">Sichern</button></div>
+    <div class="group"><label class="row"><span>Mit Ordner synchronisieren</span><input type="checkbox" class="switch" id="ns-on" ${dav?"":"disabled"}></label>
+    <label class="row"><span>Ordner (WebDAV)</span><input id="ns-url" type="url" placeholder="${esc(def||"https://…/Notes/")}" autocapitalize="none" spellcheck="false"></label></div>
+    <p class="hint">${dav?`Angemeldet wird mit deinem CalDAV-Konto „${esc(DavCal.accountName())}“. Jede Notiz wird eine eigene <b>.md-Datei</b> – bei Nextcloud im Ordner „Notes“, so siehst du sie auch in der Nextcloud-App „Notizen“ und in Dateien.${def?"":"<br>Bei deinem Konto kenne ich den Ordner nicht automatisch – trag die WebDAV-Adresse des Ordners ein."}`:"Verbinde zuerst ein CalDAV-Konto (z. B. Nextcloud) in der Seitenleiste."}<br>Der Tagwerk Server bekommt den Notizen-Ordner in einer kommenden Version.</p>
+    ${NS_.enabled?`<div class="choice"><button type="button" id="ns-now">Jetzt synchronisieren</button></div>`:""}</form>`);
+  const f=k=>$("#"+k,modal);
+  f("ns-on").checked=!!NS_.enabled&&dav;f("ns-url").value=NS_.url||"";
+  $("#nsform",modal).onsubmit=ev=>{
+    ev.preventDefault();
+    const was=NS_.enabled;NS_.enabled=f("ns-on").checked;NS_.url=f("ns-url").value.trim();NS_.error=null;
+    if(NS_.enabled&&!was)for(const n of state.notes.values())if(!n.dav)n.dirty=true;
+    notesPersistMeta();closeModal();render();if(NS_.enabled)notesSync();
+  };
+  if(f("ns-now"))f("ns-now").onclick=()=>{closeModal();notesSync();};
 }
 /* ---------- Kalender-Abos (ICS-Links) & Geburtstage ---------- */
 const SUBS_KEY="tagwerk:subs",BDAY_KEY="tagwerk:bdays",SUB_TTL=6*3600e3;
@@ -3454,7 +3771,7 @@ async function copyToAccount(evs,tgtId){
 
 /* ---------- Backup ---------- */
 function openBackup(){
-  const data=JSON.stringify({app:"tagwerk",v:1,exported:new Date().toISOString(),cals:state.cals,holidays:state.holidays,events:[...state.events.values()],tasks:[...state.tasks.values()]});
+  const data=JSON.stringify({app:"tagwerk",v:1,exported:new Date().toISOString(),cals:state.cals,holidays:state.holidays,events:[...state.events.values()],tasks:[...state.tasks.values()],notes:[...state.notes.values()].map(n=>{const o=Object.assign({},n);delete o.dav;delete o.dirty;return o;})});
   openModal(`<div class="sheet"><div class="sheet-head"><span></span><h3>Backup erstellen</h3><button class="link strong" data-close>Fertig</button></div>
     <p class="hint">Kopiere diesen Text und bewahre ihn sicher auf (z. B. als Notiz oder E-Mail an dich). Damit holst du alle ${state.events.size} Termine${state.tasks.size?" und "+state.tasks.size+" Aufgaben":""} auf ein neues Gerät.</p>
     <div class="group"><textarea class="mono" id="b-txt" rows="8" readonly></textarea></div>
@@ -3474,6 +3791,7 @@ function openRestore(){
     if(Array.isArray(d.cals)&&d.cals.length){for(const c of d.cals){if(!state.cals.some(x=>x.id===c.id))state.cals.push(c);}state.holidays=d.holidays!==false;saveSettings();}
     let n=0;for(const ev of d.events){if(ev&&ev.id&&ev.start&&ev.end){saveEvent(ev);n++;}}
     let k=0;if(Array.isArray(d.tasks))for(const t of d.tasks){if(t&&t.id&&!t.dav){taskSaveLocal(t);k++;}}
+    if(Array.isArray(d.notes))for(const n of d.notes){if(n&&n.id){state.notes.set(n.id,Object.assign({},n,{dirty:state.notesSync.enabled}));}}localSave();
     toast(n+" Termine"+(k?" und "+k+" Aufgaben":"")+" eingespielt");
   };
 }
@@ -3618,12 +3936,16 @@ document.addEventListener("click",e=>{
     case "newsub":document.body.classList.remove("drawer");openSubEditor(null);break;
     case "togglebday":state.bdays.visible=state.bdays.visible===false;bdaySave();render();break;
     case "bdayset":e.stopPropagation();document.body.classList.remove("drawer");openBdaySettings();break;
-    case "new":if(state.view==="tasks"&&!state.search){openTaskEditor(null,{});break;}openEditor(null,{date:d||ymd(state.selected)});break;
+    case "new":if(state.view==="notes"){openNoteEditor(null);break;}if(state.view==="tasks"&&!state.search){openTaskEditor(null,{});break;}openEditor(null,{date:d||ymd(state.selected)});break;
     case "tnew":e.stopPropagation();openTaskEditor(null,{date:d||""});break;
     case "topen":e.stopPropagation();openTaskEditor(el.dataset.id);break;
     case "tdone":e.stopPropagation();taskToggle(el.dataset.id);break;
     case "yd":goDate(parseLocal(el.dataset.date),"day");break;
     case "ym":{const x=parseLocal(el.dataset.date);goDate(sameDay(new Date(x.getFullYear(),x.getMonth(),1),new Date(today0().getFullYear(),today0().getMonth(),1))?today0():x,"month");break;}
+    case "area":{const a=el.dataset.a;state.view=a==="tasks"?"tasks":a==="notes"?"notes":(state.lastCalView&&!["tasks","notes"].includes(state.lastCalView)?state.lastCalView:"month");savePrefs();render();document.getElementById("view").scrollTop=0;break;}
+    case "nnew":openNoteEditor(null);break;
+    case "nopen":openNoteEditor(el.dataset.id);break;
+    case "notesync":openNotesSync();break;
     case "ttab":state.taskTab=el.dataset.tab;render();break;
     case "treload":davTasksLoad(true);render();break;
     case "tmklist":{el.disabled=true;DavCal.makeCalendar("Aufgaben",["VTODO"]).then(r=>{state.lastTaskList="dav:"+r.id;lsSet("tagwerk:prefs",Object.assign(lsGet("tagwerk:prefs")||{},{lastTaskList:state.lastTaskList}));toast("Aufgabenliste „Aufgaben“ angelegt");return davTasksLoad(true);}).catch(err=>{el.disabled=false;toast(errText(err));});break;}
