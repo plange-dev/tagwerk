@@ -1,0 +1,61 @@
+# Tagwerk – Roadmap
+
+Was fertig ist, was als Nächstes kommt und was geplant ist – für die **Tagwerk-App** und den **[Tagwerk Server](https://github.com/plange-dev/tagwerk-server)**.
+Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihenfolge.
+
+**Legende:** ✅ fertig · 🔜 als Nächstes · 📋 geplant
+
+---
+
+## ✅ Fertig
+
+### App
+- ✅ Monat, Woche, Tag und Liste · Suche · Feiertage · wiederkehrende Termine
+- ✅ Schnell eintragen in normaler Sprache („Freitag 15 Uhr Zahnarzt“)
+- ✅ Adresse antippen → Navigation in Google Maps · Adresse aus den Kontakten einfügen
+- ✅ Synchronisation mit Handy-Konten (Google & Co.) und **CalDAV** (Nextcloud, Tagwerk Server, mailbox.org …)
+- ✅ Benachrichtigungen mit mehreren Erinnerungen, Tagesübersicht, Startbildschirm-Widget
+- ✅ Fahrzeit-Erinnerung – berechnet die Fahrzeit und erinnert rechtzeitig (auf 15 Min. gerundet)
+- ✅ Import (.ics, Google-Export) und Export
+- ✅ **Aufgaben** (To-dos) mit Fälligkeit und Erinnerung, synchronisiert per CalDAV
+- ✅ Farbdesigns: hell, dunkel, 7 Farbschemata, eigene Akzentfarbe
+- ✅ Kalender im CalDAV-Konto anlegen, umbenennen, umfärben, löschen
+- ✅ QR-Code vom Tagwerk Server scannen und verbinden
+- ✅ Updates direkt in der App (Release und Nightly)
+
+### Tagwerk Server
+- ✅ Kalender, Aufgaben und Kontakte selbst hosten (CalDAV/CardDAV)
+- ✅ Einrichtung im Browser: Benutzer, Passwörter, eigene Kalender verwalten, QR-Code
+- ✅ Installation als **Proxmox-LXC** (Menü wie die Community-Scripts, Debian oder Ubuntu LTS)
+- ✅ Docker-Image (amd64 + arm64) · Installation auf Debian/Raspberry Pi OS mit einem Befehl
+- ✅ Zwei Kanäle: Stabil und Nightly, Update mit einem Befehl
+
+---
+
+## 🔜 Etappe 1 – Schnell spürbar (App)
+- 🔜 **Kalender abonnieren** – ICS-Link für Schulferien, Müllabfuhr, Vereine; aktualisiert sich selbst
+- 🔜 **Geburtstage aus den Kontakten** – automatisch jährlich, mit Erinnerung
+- 🔜 **Kalenderwochen & Jahresansicht** – KW in Monat und Woche, das Jahr auf einen Blick
+- 🔜 **„Später erinnern“** – „In 10 Min. nochmal“ und „Erledigt“ direkt in der Benachrichtigung
+
+## 📋 Etappe 2 – Bedienung (App)
+- 📋 **Termine ziehen** – per Finger verschieben und die Dauer ändern
+- 📋 **Videokonferenz-Links** – Teams, Zoom, Meet erkennen → Knopf „Beitreten“
+- 📋 **Wetter** in der Tagesansicht
+- 📋 **Zeitzonen** für Reisen und Flüge
+
+## 📋 Etappe 3 – Ökosystem (Server)
+- 📋 **Geteilte Kalender** – z. B. ein Familienkalender für alle Benutzer, auch nur lesend
+- 📋 **Raspberry-Pi-Image** – SD-Karte schreiben, einstecken, fertig
+- 📋 **Notizen** – Markdown mit Checklisten, Sync über WebDAV
+- 📋 **Kontakte** – CardDAV, Adressen direkt für Termine und Navigation
+
+## 📋 Etappe 4 – Zusammenarbeit & Extras
+- 📋 **Einladungen** – Personen einladen, Zu- und Absage per E-Mail
+- 📋 **Freie Zeit finden** – Vorschlag, wann alle Beteiligten Zeit haben
+- 📋 **Auswertung** – Zeit pro Kalender, z. B. Arbeit oder Sport
+- 📋 **Wear OS** – die nächsten Termine auf der Uhr
+
+---
+
+Ideen und Wünsche? Gern als [Issue](https://github.com/plange-dev/tagwerk/issues) einreichen.

@@ -2,6 +2,8 @@
 
 Eigenständige Kalender-App mit eigenem Design.
 
+> 🗺️ **[Roadmap](ROADMAP.md)** – was fertig ist, was als Nächstes kommt und was geplant ist.
+
 ## So sieht Tagwerk aus
 
 | Monat | Woche | Liste | Termin bearbeiten |
