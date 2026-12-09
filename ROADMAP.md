@@ -45,7 +45,7 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 ## 📋 Etappe 3 – Ökosystem (Server)
 - 📋 **Geteilte Kalender** – z. B. ein Familienkalender für alle Benutzer, auch nur lesend
 - 📋 **Raspberry-Pi-Image** – SD-Karte schreiben, einstecken, fertig
-- 📋 **Notizen** – Markdown mit Checklisten, Sync über WebDAV
+- 🧪 **Notizen** – Markdown mit Checklisten, Sync mit einem WebDAV-Ordner (z. B. Nextcloud) · in Nightly 1.0.43 · Notizen-Ordner im Tagwerk Server folgt
 - 📋 **Kontakte** – CardDAV, Adressen direkt für Termine und Navigation
 
 ## 📋 Etappe 4 – Zusammenarbeit & Extras
