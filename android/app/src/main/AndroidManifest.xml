@@ -60,6 +60,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Geburtstage aus den Kontakten (nur lesen) -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- App-Updates direkt aus Tagwerk installieren -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Kalender der Handy-Konten (Google, Samsung, Outlook …) lesen und schreiben -->

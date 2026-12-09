@@ -22,6 +22,10 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 - ✅ Kalender im CalDAV-Konto anlegen, umbenennen, umfärben, löschen
 - ✅ QR-Code vom Tagwerk Server scannen und verbinden
 - ✅ Updates direkt in der App (Release und Nightly)
+- ✅ **Kalender abonnieren** (ICS-/webcal-Link) – Schulferien, Müllabfuhr, Vereine; aktualisiert sich selbst
+- ✅ **Geburtstage** aus Handy-Kontakten und CardDAV-Adressbüchern, mit Alter und Erinnerung
+- ✅ **Jahresansicht** und Kalenderwochen in allen Ansichten
+- ✅ **„Später erinnern“** – „In 10 Min. nochmal“, „In 1 Std.“ und bei Aufgaben „Erledigt“ in der Benachrichtigung
 
 ### Tagwerk Server
 - ✅ Kalender, Aufgaben und Kontakte selbst hosten (CalDAV/CardDAV)
@@ -32,17 +36,11 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 
 ---
 
-## 🧪 Etappe 1 – Schnell spürbar (App) · in Nightly 1.0.41 zum Testen
-- 🧪 **Kalender abonnieren** – ICS-Link für Schulferien, Müllabfuhr, Vereine; aktualisiert sich selbst
-- 🧪 **Geburtstage aus den Kontakten** – Handy-Kontakte und CardDAV-Adressbücher, mit Alter und Erinnerung
-- 🧪 **Kalenderwochen & Jahresansicht** – KW in Monat und Woche, das Jahr auf einen Blick
-- 🧪 **„Später erinnern“** – „In 10 Min. nochmal“, „In 1 Std.“ und bei Aufgaben „Erledigt“ direkt in der Benachrichtigung
-
-## 🔜 Etappe 2 – Bedienung (App)
-- 📋 **Termine ziehen** – per Finger verschieben und die Dauer ändern
-- 📋 **Videokonferenz-Links** – Teams, Zoom, Meet erkennen → Knopf „Beitreten“
-- 📋 **Wetter** in der Tagesansicht
-- 📋 **Zeitzonen** für Reisen und Flüge
+## 🔜 Etappe 2 – Bedienung (App) · als Nächstes
+- 🔜 **Termine ziehen** – per Finger verschieben und die Dauer ändern
+- 🔜 **Videokonferenz-Links** – Teams, Zoom, Meet erkennen → Knopf „Beitreten“
+- 🔜 **Wetter** in der Tagesansicht
+- 🔜 **Zeitzonen** für Reisen und Flüge
 
 ## 📋 Etappe 3 – Ökosystem (Server)
 - 📋 **Geteilte Kalender** – z. B. ein Familienkalender für alle Benutzer, auch nur lesend

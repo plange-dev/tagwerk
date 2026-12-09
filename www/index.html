@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#15120F" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Tagwerk – dein Kalender für Android und PC">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
@@ -114,8 +116,27 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .tag{background:var(--soft);padding:2px 8px;border-radius:999px}
 #view{flex:1;min-height:0;overflow:auto;position:relative;overscroll-behavior:contain}
 /* Month */
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:0 20px}
+.ym{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 10px 8px}
+.ym.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ym-h{display:flex;justify-content:space-between;align-items:baseline;width:100%;border:0;background:none;padding:2px 4px 8px;color:var(--ink);cursor:pointer;font:inherit}
+.ym-h b{font-family:var(--fd,inherit);font-size:16px}.ym-h small{color:var(--muted);font-size:11px}
+.ym-grid{display:grid;grid-template-columns:22px repeat(7,1fr);gap:2px;text-align:center}
+.ym-grid i{font-style:normal;font-size:10px;color:var(--muted);font-weight:600;line-height:20px}
+.ym-grid i.ykw{font-weight:500;opacity:.8;line-height:26px}
+.ym-grid button,.ym-grid span{height:26px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
+.ym-grid button.we{color:var(--muted)}
+.ym-grid button.n1{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.ym-grid button.n2{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.ym-grid button.n3{background:var(--accent);color:#fff}
+.ym-grid button.yhol,.yl.yhol{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px;font-weight:700}
+.ym-grid button.today{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+.ym-grid button:hover{outline:1px solid var(--line)}
+@media (max-width:760px){.year{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 10px}.ym{padding:8px 6px 6px}.ym-grid{grid-template-columns:16px repeat(7,1fr);gap:1px}.ym-grid button,.ym-grid span{height:22px;font-size:11px}.ym-grid i{font-size:9px}.ym-grid i.ykw{line-height:22px;font-size:8.5px}.ym-h b{font-size:14px}}
 .month{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));margin:0 20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .mh{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 8px 8px}
+.tg-kw{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);line-height:1.1}
+.tg-kw small{font-size:10px;font-weight:600;letter-spacing:.06em}.tg-kw b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
 .kw{font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);text-align:center;padding-top:10px;background:var(--bg)}
 .cell{border-top:1px solid var(--line);border-left:1px solid var(--line);min-height:108px;padding:6px 6px 4px;cursor:pointer;min-width:0;transition:background .1s}
 .cell:hover{background:color-mix(in srgb,var(--soft) 55%,transparent)}
@@ -329,8 +350,9 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
   .search{order:4;width:100%}
   .quickwrap{padding:0 14px 10px}
   .quick button{padding:0 11px}
-  .month{margin:0 10px;grid-template-columns:repeat(7,minmax(0,1fr))}
-  .kw,.mh.kwh{display:none}
+  .month{margin:0 10px;grid-template-columns:20px repeat(7,minmax(0,1fr))}
+  .kw{font-size:9px;padding-top:8px}
+  .mh.kwh{font-size:8.5px;padding-left:0;padding-right:0}
   .cell{min-height:58px;padding:5px 2px;text-align:center}
   .num{margin:0 auto}
   .chips,.more,.hol{display:none}
@@ -394,6 +416,10 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
       <div class="side-title">Kalender <button data-act="addcal">+ Neu</button></div>
       <div id="cals"></div>
     </div>
+    <div class="sec" data-sec="subs">
+      <div class="side-title">Abos &amp; Geburtstage</div>
+      <div id="subs"></div>
+    </div>
     <div id="devsec"></div>
     <div id="notifsec"></div>
     <div class="sec" data-sec="design">
@@ -427,6 +453,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
         <button class="icon-btn" data-act="next" aria-label="Weiter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div class="seg" id="seg">
+        <button data-act="view" data-v="year">Jahr</button>
         <button data-act="view" data-v="month">Monat</button>
         <button data-act="view" data-v="week">Woche</button>
         <button data-act="view" data-v="day">Tag</button>
@@ -533,7 +560,7 @@ const SWATCHES=["#E0703A","#D9443F","#E3A72F","#8BAA3A","#2FA27A","#2A9DB5","#3B
 const today0=()=>startOfDay(new Date());
 const prefs=lsGet("tagwerk:prefs")||{};
 const state={
-  view:["month","week","day","list","tasks"].includes(prefs.view)?prefs.view:"month",
+  view:["year","month","week","day","list","tasks"].includes(prefs.view)?prefs.view:"month",
   cursor:today0(), selected:today0(), mini:new Date(today0().getFullYear(),today0().getMonth(),1),
   events:new Map(), cals:DEFAULT_CALS.map(c=>({...c})), holidays:true, search:"", lastCal:prefs.lastCal||null
 };
@@ -612,6 +639,8 @@ function savePrefs(){lsSet("tagwerk:prefs",{view:state.view,lastCal:state.lastCa
 
 /* ---------- Calendars & holidays ---------- */
 const calOf=id=>{
+  if(typeof id==="string"&&id.startsWith("sub:")){const x=(state.subs||[]).find(y=>y.id===id);return {id,name:"🔗 "+(x?x.name:"Abo"),color:x?x.color:"#8A7B6A",writable:false,ro:true};}
+  if(id==="bday")return {id,name:"Geburtstage",color:state.bdays.color,writable:false,ro:true};
   const S=srcOfCal(id);
   if(S)return S.st.cals.find(c=>c.id===id)||{id,name:S.label(),color:"#8A7B6A",device:true,writable:false};
   return state.cals.find(c=>c.id===id)||state.cals[0];
@@ -670,6 +699,7 @@ function occurrences(from,to){
       if(a<to&&b>from)out.push({ev:inst._ev,start:a,end:b,allDay:!!inst.isAllDay,color:inst._color||cal.color,title:inst.title||"Ohne Titel",key:inst._key});
     }
   }
+  roOccurrences(from,to,out);
   if(state.holidays){
     for(let y=from.getFullYear();y<=to.getFullYear();y++)for(const [d,name] of holidaysOf(y)){
       if(d>=startOfDay(from)&&d<to)out.push({holiday:true,start:d,end:addDays(d,1),allDay:true,color:"var(--muted)",title:name,key:"h"+ymd(d)});
@@ -700,10 +730,11 @@ function render(){
   document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===state.view));
   $("#period").innerHTML=periodTitle();
   $("#opt-hol").checked=state.holidays;
-  renderCals(); renderMini(); renderDev(); devEnsureView(); taskEnsure(); renderNotif(); applySecs(); notifSchedule();
+  renderCals(); renderSubs(); subsEnsure(); renderMini(); renderDev(); devEnsureView(); taskEnsure(); renderNotif(); applySecs(); notifSchedule();
   const v=$("#view");
   if(state.search.trim())v.innerHTML=renderSearch();
   else if(state.view==="month")v.innerHTML=renderMonth();
+  else if(state.view==="year")v.innerHTML=renderYear();
   else if(state.view==="week")v.innerHTML=renderTimeGrid(Array.from({length:7},(_,i)=>addDays(startOfWeek(state.cursor),i)));
   else if(state.view==="day")v.innerHTML=renderTimeGrid([startOfDay(state.cursor)]);
   else if(state.view==="tasks")v.innerHTML=renderTasks();
@@ -718,7 +749,8 @@ function periodTitle(){
   if(state.search.trim())return "Suche";
   if(state.view==="month")return `${MONTHS[c.getMonth()]} <small>${c.getFullYear()}</small>`;
   if(state.view==="week"){const a=startOfWeek(c),b=addDays(a,6);const t=a.getMonth()===b.getMonth()?`${a.getDate()}.–${b.getDate()}. ${MON_SHORT[b.getMonth()]}`:`${a.getDate()}. ${MON_SHORT[a.getMonth()]} – ${b.getDate()}. ${MON_SHORT[b.getMonth()]}`;return `${t} <small>KW ${isoWeek(a)} · ${b.getFullYear()}</small>`;}
-  if(state.view==="day")return `${fmtDayLong(c)} <small>${c.getFullYear()}</small>`;
+  if(state.view==="day")return `${fmtDayLong(c)} <small>KW ${isoWeek(c)} · ${c.getFullYear()}</small>`;
+  if(state.view==="year")return `${c.getFullYear()} <small>Jahresübersicht</small>`;
   if(state.view==="tasks"){const n=openTasks().length;return `Aufgaben <small>${n?n+" offen":"alles erledigt"}</small>`;}
   return `Ab ${c.getDate()}. ${MONTHS[c.getMonth()]} <small>${c.getFullYear()}</small>`;
 }
@@ -735,6 +767,33 @@ function renderMini(){
 function chip(o){
   if(o.allDay)return `<div class="chip ad" style="--c:${o.color}" data-act="open" data-id="${esc(o.ev.id)}" data-date="${ymd(o.start)}"><span>${esc(o.title)}</span></div>`;
   return `<div class="chip" style="--c:${o.color}" data-act="open" data-id="${esc(o.ev.id)}" data-date="${ymd(o.start)}"><i></i><time>${hm(o.start)}</time><span>${esc(o.title)}</span></div>`;
+}
+/* Jahresübersicht: 12 Monate mit Kalenderwochen, Tage nach Anzahl der Termine eingefärbt */
+function renderYear(){
+  const y=state.cursor.getFullYear(),from=new Date(y,0,1),to=new Date(y+1,0,1),days=Math.round((to-from)/DAY);
+  const occ=occurrences(from,to),b=byDay(occ.filter(o=>!o.holiday),from,days);
+  const hol=new Set(occ.filter(o=>o.holiday).map(o=>ymd(o.start)));
+  const tk={};for(const t of openTasks()){const x=taskDue(t);if(x&&x.getFullYear()===y)tk[ymd(x)]=(tk[ymd(x)]||0)+1;}
+  const t0=today0();
+  let h=`<div class="year">`;
+  for(let m=0;m<12;m++){
+    const first=new Date(y,m,1),gs=startOfWeek(first),last=new Date(y,m+1,0);
+    let total=0;
+    let g=`<div class="ym-grid"><i class="ykwh">KW</i>${WD_SHORT.map(w=>`<i>${w[0]}${w[1]||""}</i>`).join("")}`;
+    for(let w=0;w<6;w++){
+      const ws=addDays(gs,w*7);if(ws>last)break;
+      g+=`<i class="ykw">${isoWeek(ws)}</i>`;
+      for(let k=0;k<7;k++){
+        const d=addDays(ws,k);
+        if(d.getMonth()!==m){g+=`<span class="out"></span>`;continue;}
+        const idx=Math.round((d-from)/DAY),n=(b[idx]||[]).length+(tk[ymd(d)]||0);total+=(b[idx]||[]).length;
+        const cl=[n?"n"+Math.min(n,3):"",sameDay(d,t0)?"today":"",hol.has(ymd(d))?"yhol":"",wdIndex(d)>4?"we":""].filter(Boolean).join(" ");
+        g+=`<button class="${cl}" data-act="yd" data-date="${ymd(d)}" aria-label="${d.getDate()}. ${MONTHS[m]}${n?`: ${n} ${n===1?"Eintrag":"Einträge"}`:""}">${d.getDate()}</button>`;
+      }
+    }
+    h+=`<section class="ym ${m===t0.getMonth()&&y===t0.getFullYear()?"cur":""}"><button class="ym-h" data-act="ym" data-date="${ymd(first)}"><b>${MONTHS[m]}</b><small>${total?total+" Termine":""}</small></button>${g}</div></section>`;
+  }
+  return h+`</div><p class="hint" style="margin:10px 20px 24px">Je kräftiger ein Tag, desto mehr Termine und Aufgaben · <span class="yl yhol">Feiertag</span> · Tag antippen für die Tagesansicht, Monat antippen für den Monat.</p>`;
 }
 function taskChip(t){return `<div class="chip tchip" style="--c:${esc(tlistOf(t.cal).color)}" data-act="topen" data-id="${esc(t.id)}"><i></i><span>${esc(t.title||"Ohne Titel")}</span></div>`;}
 function renderMonth(){
@@ -778,7 +837,7 @@ function renderTimeGrid(days){
   const n=days.length,from=days[0],t=today0(),hh=H();
   const b=byDay(occurrences(from,addDays(from,n)),from,n);
   const cols=`52px repeat(${n},minmax(0,1fr))`;
-  let h=`<div class="tg"><div class="tg-head"><div class="tg-row" style="grid-template-columns:${cols}"><div></div>`;
+  let h=`<div class="tg"><div class="tg-head"><div class="tg-row" style="grid-template-columns:${cols}"><div class="tg-kw" title="Kalenderwoche"><small>KW</small><b>${isoWeek(from)}</b></div>`;
   h+=days.map(d=>`<div class="tg-day ${sameDay(d,t)?"today":""} ${sameDay(d,state.selected)?"sel":""}" data-act="goday" data-date="${ymd(d)}"><span>${WD_SHORT[wdIndex(d)]}</span><b>${d.getDate()}</b></div>`).join("");
   h+=`</div><div class="tg-row tg-ad" style="grid-template-columns:${cols}"><div class="lbl">ganzt.</div>`;
   h+=b.map((l,i)=>`<div class="adcol" data-act="newallday" data-date="${ymd(days[i])}">${l.filter(o=>o.allDay).map(o=>o.holiday?`<div class="adchip holi">${esc(o.title)}</div>`:`<div class="adchip" style="--c:${o.color}" data-act="open" data-id="${esc(o.ev.id)}" data-date="${ymd(o.start)}">${esc(o.title)}</div>`).join("")}</div>`).join("");
@@ -842,6 +901,7 @@ function syncMini(){state.mini=new Date(state.cursor.getFullYear(),state.cursor.
 function nav(dir){
   const c=state.cursor;
   if(state.view==="tasks")return;
+  if(state.view==="year"){state.cursor=new Date(c.getFullYear()+dir,c.getMonth(),1);if(state.cursor.getFullYear()===today0().getFullYear())state.cursor=today0();syncMini();render();return;}
   if(state.view==="month"){state.cursor=new Date(c.getFullYear(),c.getMonth()+dir,1);if(state.cursor.getMonth()===today0().getMonth()&&state.cursor.getFullYear()===today0().getFullYear())state.cursor=today0();state.selected=new Date(state.cursor);}
   else if(state.view==="week"){state.cursor=addDays(c,7*dir);state.selected=state.cursor;}
   else {state.cursor=addDays(c,dir*(state.view==="list"?7:1));state.selected=state.cursor;}
@@ -1539,7 +1599,7 @@ const DavCal=(()=>{
     const hh=one(one(doc,NS.c,"calendar-home-set"),NS.d,"href");
     c.home=hh?abs(hh.textContent.trim(),fin):principal;
     if(!c.home.endsWith("/"))c.home+="/";
-    c.account=user+"@"+u.host;
+    c.account=user+"@"+u.host;c.principal=principal;
     cred=c;lsSet("tagwerk:davcred",c);
   }
   async function listCalendars(opts){
@@ -1915,7 +1975,38 @@ const DavCal=(()=>{
     if(r.status<200||r.status>=300)throw new Error("Anlegen fehlgeschlagen (HTTP "+r.status+").");
     return {id:url};
   }
+  /* --- Geburtstage aus CardDAV-Adressbüchern --- */
+  const CARD="urn:ietf:params:xml:ns:carddav";
+  async function davXml(method,url,depth,body){
+    const r=await http(method,url,{headers:{"Depth":String(depth),"Content-Type":"application/xml; charset=utf-8"},body});
+    if(r.status===401)throw authErr();
+    if(r.status!==207)throw Object.assign(new Error("HTTP "+r.status),{status:r.status});
+    return {doc:xml(r.text),url:r.url};
+  }
+  async function listBirthdays(){
+    const pf=p=>`<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" xmlns:card="${CARD}"><d:prop>${p}</d:prop></d:propfind>`;
+    let principal=cred.principal;
+    if(!principal){const {doc,url}=await davXml("PROPFIND",cred.home,0,pf("<d:current-user-principal/>"));const h=one(one(doc,NS.d,"current-user-principal"),NS.d,"href");if(!h)throw new Error("Kein Benutzerkonto gefunden.");principal=abs(h.textContent.trim(),url);}
+    const {doc:d1,url:u1}=await davXml("PROPFIND",principal,0,pf("<card:addressbook-home-set/>"));
+    const hh=one(one(d1,CARD,"addressbook-home-set"),NS.d,"href");
+    if(!hh)return [];
+    const home=abs(hh.textContent.trim(),u1);
+    const {doc:d2,url:u2}=await davXml("PROPFIND",home,1,pf("<d:resourcetype/>"));
+    const books=kids(d2,NS.d,"response").filter(r=>one(r,CARD,"addressbook")).map(r=>abs(txt(r,NS.d,"href"),u2));
+    const out=[];
+    for(const b of books){
+      const body=`<?xml version="1.0" encoding="utf-8"?><card:addressbook-query xmlns:d="DAV:" xmlns:card="${CARD}"><d:prop><card:address-data/></d:prop><card:filter><card:prop-filter name="BDAY"/></card:filter></card:addressbook-query>`;
+      let doc;try{({doc}=await davXml("REPORT",b,1,body));}catch(e){if(e.needAuth)throw e;continue;}
+      for(const r of kids(doc,NS.d,"response")){
+        const v=unfold(txt(r,CARD,"address-data"));if(!v)continue;
+        const fn=(v.match(/^FN[^:]*:(.*)$/mi)||[])[1];const bd=(v.match(/^BDAY[^:]*:(.*)$/mi)||[])[1];
+        if(fn&&bd)out.push({name:unesc(fn.trim()),date:bd.trim()});
+      }
+    }
+    return out;
+  }
   return {
+    listBirthdays,
     listTasks,saveTask,deleteTask,makeCalendar,updateCalendar,deleteCalendar,
     connect,listCalendars,listEventsInRange,createEvent,modifyEvent,deleteEvent,
     configured:()=>!!(cred&&cred.home),creds:()=>cred,accountName:()=>cred&&cred.account||"",
@@ -2278,6 +2369,222 @@ function openTaskEditor(id,opts={}){
     toast("Aufgabe gelöscht",isDavTask(old)?undefined:{label:"Rückgängig",fn:()=>taskSaveLocal(backup)});
   };
 }
+/* ---------- Kalender-Abos (ICS-Links) & Geburtstage ---------- */
+const SUBS_KEY="tagwerk:subs",BDAY_KEY="tagwerk:bdays",SUB_TTL=6*3600e3;
+state.subs=(lsGet(SUBS_KEY)||[]).filter(x=>x&&x.id&&x.url);
+state.bdays=Object.assign({enabled:false,phone:true,dav:true,color:"#C2335F",visible:true,remind:"day",age:true,list:[],refreshed:0,error:null},lsGet(BDAY_KEY)||{});
+state.roEv=new Map();
+function subsSave(){lsSet(SUBS_KEY,state.subs.map(s=>{const o=Object.assign({},s);delete o.loading;delete o.tried;return o;}));}
+function bdaySave(){const o=Object.assign({},state.bdays);delete o.loading;delete o.tried;lsSet(BDAY_KEY,o);}
+const subOf=id=>state.subs.find(s=>s.id===id);
+function normFeedUrl(u){u=String(u||"").trim();if(/^webcals?:\/\//i.test(u))u="https://"+u.replace(/^webcals?:\/\//i,"");if(!/^https?:\/\//i.test(u))u="https://"+u;return u;}
+async function fetchText(url){
+  const N=isNative()?nativePlugin("DavHttp"):null;
+  if(N&&N.request){
+    let r;
+    try{r=await N.request({url,method:"GET",headers:{"Accept":"text/calendar, text/plain, */*"},data:""});}
+    catch(e){throw new Error("Nicht erreichbar: "+errText(e));}
+    if(r.status>=400)throw new Error("Der Server antwortet mit HTTP "+r.status+(r.status===404?" – stimmt der Link?":"."));
+    return r.data||"";
+  }
+  let r;
+  try{r=await fetch(url,{cache:"no-store",credentials:"omit",redirect:"follow"});}
+  catch(e){throw new Error("Dieser Anbieter erlaubt das Laden im Browser nicht (CORS). In der Android-App funktioniert das Abo.");}
+  if(!r.ok)throw new Error("Der Server antwortet mit HTTP "+r.status+(r.status===404?" – stimmt der Link?":"."));
+  return await r.text();
+}
+function subParse(text){
+  if(!/BEGIN:VCALENDAR/i.test(text))throw new Error("Unter dem Link liegt kein Kalender (.ics).");
+  const P=parseImport([{name:"abo.ics",text}]);
+  const name=P.cals[0]&&P.cals[0]!=="abo"?P.cals[0]:"";
+  const items=P.items.slice(0,5000).map(i=>({uid:i.uid,t:i.title,l:i.location||"",n:(i.notes||"").slice(0,600),a:i.allDay?1:0,s:i.s,e:i.e,r:i.rule||null,x:i.exdates||[],rid:i.recurId}));
+  return {name,items};
+}
+async function subRefresh(sub,manual){
+  sub.loading=true;renderSubs();
+  try{
+    const {name,items}=subParse(await fetchText(sub.url));
+    sub.items=items;sub.refreshed=Date.now();sub.error=null;if(!sub.name)sub.name=name||"Abo";
+    if(manual)toast(`„${sub.name}“ aktualisiert – ${items.length} Einträge`);
+  }catch(e){sub.error=errText(e);if(manual)toast(sub.error);}
+  sub.loading=false;subsSave();render();
+}
+function subsEnsure(){
+  const now=Date.now();
+  for(const s of state.subs)if(!s.loading&&(!s.refreshed||now-s.refreshed>SUB_TTL)&&now-(s.tried||0)>15*60e3){s.tried=now;subRefresh(s);}
+  const B=state.bdays;
+  if(B.enabled&&!B.loading&&now-(B.refreshed||0)>12*3600e3&&now-(B.tried||0)>15*60e3){B.tried=now;bdayRefresh(false);}
+}
+/* Termine aus Abos und Geburtstagen für einen Zeitraum */
+function roOccurrences(from,to,out){
+  const F=from.getTime(),T=to.getTime();
+  for(const sub of state.subs){
+    if(sub.visible===false||!sub.items)continue;
+    const rids=new Map();
+    for(const it of sub.items)if(it.rid!=null){if(!rids.has(it.uid))rids.set(it.uid,new Set());rids.get(it.uid).add(it.rid);}
+    for(const it of sub.items){
+      const dur=Math.max(it.e-it.s,it.a?DAY:60000);
+      let starts;
+      if(it.r&&it.rid==null){
+        if(it.r.until!=null&&it.r.until<F)continue;
+        starts=expandRule(it.s,it.r,T,new Set([...(it.x||[]),...(rids.get(it.uid)||[])])).filter(ms=>ms+dur>F);
+      }else starts=it.s<T&&it.s+dur>F?[it.s]:[];
+      if(!starts.length)continue;
+      const id="sub|"+sub.id+"|"+it.uid+(it.rid!=null?"@"+it.rid:"");
+      let ev=state.roEv.get(id);
+      if(!ev){ev={id,title:it.t||"Ohne Titel",location:it.l,notes:it.n,allDay:!!it.a,cal:sub.id,ro:"sub",subName:sub.name};state.roEv.set(id,ev);}
+      for(const ms of starts)out.push({ev,start:new Date(ms),end:new Date(ms+dur),allDay:!!it.a,color:sub.color,title:ev.title,key:id+"|"+ms,ro:"sub"});
+    }
+  }
+  const B=state.bdays;
+  if(B.enabled&&B.visible!==false&&B.list&&B.list.length){
+    for(let y=from.getFullYear();y<=to.getFullYear();y++)for(const p of B.list){
+      let d=new Date(y,p.m-1,p.d);if(d.getMonth()!==p.m-1)d=new Date(y,p.m-1,28); /* 29.2. → 28.2. */
+      if(d<startOfDay(from)||d>=to)continue;
+      const age=p.y&&B.age?y-p.y:null;
+      const id="bday|"+p.n+"|"+p.m+"-"+p.d;
+      let ev=state.roEv.get(id);
+      if(!ev){ev={id,title:"🎂 "+p.n,allDay:true,cal:"bday",ro:"bday",person:p};state.roEv.set(id,ev);}
+      out.push({ev,start:d,end:addDays(d,1),allDay:true,color:B.color,title:"🎂 "+p.n+(age>0?` (${age})`:""),key:id+"|"+y,ro:"bday"});
+    }
+  }
+}
+/* --- Geburtstage laden --- */
+function parseBday(v){
+  v=String(v||"").trim().replace(/T.*$/,"");
+  let m=v.match(/^(\d{4})-?(\d{2})-?(\d{2})$/);if(m)return {y:+m[1]>1800&&+m[1]!==1604?+m[1]:null,m:+m[2],d:+m[3]};
+  m=v.match(/^--(\d{2})-?(\d{2})$/);if(m)return {y:null,m:+m[1],d:+m[2]};
+  return null;
+}
+async function bdayRefresh(manual){
+  const B=state.bdays;B.loading=true;renderSubs();
+  const found=[],errs=[];
+  if(B.phone&&isNative()&&isAndroid()){
+    const P=nativePlugin("TagwerkContacts");
+    if(!P||!P.birthdays)errs.push("Handy-Kontakte: bitte die App aktualisieren");
+    else try{const r=await P.birthdays();for(const x of (r&&r.list)||[]){const d=parseBday(x.date);if(d&&x.name)found.push(Object.assign({n:x.name},d));}}
+    catch(e){errs.push("Handy-Kontakte: "+(e&&e.code==="DENIED"?"keine Berechtigung":errText(e)));}
+  }
+  if(B.dav&&SOURCES.dav.st.enabled&&SOURCES.dav.P()){
+    try{for(const x of await DavCal.listBirthdays()){const d=parseBday(x.date);if(d&&x.name)found.push(Object.assign({n:x.name},d));}}
+    catch(e){errs.push("CalDAV-Konto: "+errText(e));}
+  }
+  const seen=new Map();
+  for(const p of found){const k=p.n.toLowerCase()+"|"+p.m+"|"+p.d;if(!seen.has(k)||(!seen.get(k).y&&p.y))seen.set(k,p);}
+  B.list=[...seen.values()].sort((a,b)=>a.m-b.m||a.d-b.d||a.n.localeCompare(b.n,"de"));
+  B.refreshed=Date.now();B.error=errs.join(" · ")||null;B.loading=false;
+  state.roEv.forEach((v,k)=>{if(k.startsWith("bday|"))state.roEv.delete(k);});
+  bdaySave();render();
+  if(manual)toast(B.error?B.error:`${B.list.length} Geburtstage gefunden`);
+}
+const BDAY_REM={off:[],day:[-540],before:[900],both:[900,-540]};
+/* --- Seitenleiste --- */
+function renderSubs(){
+  const el=$("#subs");if(!el)return;
+  const B=state.bdays;
+  let h=state.subs.map(s=>`<div class="cal-item ${s.visible!==false?"on":""}" data-act="togglesub" data-id="${esc(s.id)}" style="--c:${esc(s.color)}"><div class="cal-box"></div><span>${esc(s.name||"Abo")}${s.loading?" …":s.error?" ⚠️":""}</span><button class="edit" data-act="editsub" data-id="${esc(s.id)}" aria-label="Abo bearbeiten">${PEN_SVG}</button></div>`).join("");
+  if(B.enabled)h+=`<div class="cal-item ${B.visible!==false?"on":""}" data-act="togglebday" style="--c:${esc(B.color)}"><div class="cal-box"></div><span>🎂 Geburtstage${B.loading?" …":B.error?" ⚠️":` <small style="color:var(--muted)">${B.list.length}</small>`}</span><button class="edit" data-act="bdayset" aria-label="Geburtstage einstellen">${PEN_SVG}</button></div>`;
+  h+=`<button class="opt-btn" data-act="newsub">🔗 Kalender abonnieren</button>`;
+  if(!B.enabled)h+=`<button class="opt-btn" data-act="bdayset">🎂 Geburtstage anzeigen</button>`;
+  el.innerHTML=h;
+}
+const PEN_SVG=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>`;
+function swatchesHtml(id,cur){return `<div class="swatches" id="${id}">${SWATCHES.map(x=>`<button type="button" style="--c:${x}" data-c="${x}" class="${x.toUpperCase()===String(cur).toUpperCase()?"on":""}" aria-label="Farbe ${x}"></button>`).join("")}</div>`;}
+function bindSwatches(id,set){modal.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{set(b.dataset.c);modal.querySelectorAll("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b));});}
+function openSubEditor(id){
+  const old=id?subOf(id):null;if(id&&!old)return;
+  let color=old?old.color:SWATCHES[(state.subs.length*2+4)%SWATCHES.length];
+  const ago=t=>{if(!t)return "noch nie";const m=Math.round((Date.now()-t)/60000);return m<2?"gerade eben":m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`am ${new Date(t).toLocaleDateString("de-DE")}`;};
+  openModal(`<form class="sheet" id="subform"><div class="sheet-head"><button type="button" class="link" data-close>Abbrechen</button><h3>${old?"Abo bearbeiten":"Kalender abonnieren"}</h3><button class="link strong" type="submit" id="sb-go">${old?"Sichern":"Abonnieren"}</button></div>
+    <div class="group"><label class="row"><span>Link</span><input id="sb-url" type="url" inputmode="url" placeholder="https://… oder webcal://…" autocapitalize="none" spellcheck="false"></label>
+    <label class="row"><span>Name</span><input id="sb-name" placeholder="wird aus dem Kalender übernommen" maxlength="60"></label></div>
+    <div class="group">${swatchesHtml("sb-sw",color)}</div>
+    ${old?`<p class="hint">${old.items?old.items.length+" Einträge · ":""}zuletzt geladen ${ago(old.refreshed)} · aktualisiert sich alle 6 Stunden automatisch${old.error?`<br><span style="color:#D9443F">⚠️ ${esc(old.error)}</span>`:""}</p><div class="choice" style="margin-bottom:10px"><button type="button" id="sb-now">Jetzt aktualisieren</button></div>`:
+    `<p class="hint">Den Link zum Abonnieren (.ics bzw. „iCal“/„webcal“) bieten z. B. Schulen, Gemeinden für die Müllabfuhr, Sportvereine, Ligen oder Google/Outlook („Geheime Adresse im iCal-Format“). Abos sind <b>schreibgeschützt</b> und aktualisieren sich von selbst.</p>`}
+    <div class="dev-err" id="sb-err" style="display:none"></div>
+    ${old?`<button type="button" class="danger" id="sb-del">Abo entfernen</button>`:""}</form>`);
+  const U=$("#sb-url",modal),Nm=$("#sb-name",modal);
+  U.value=old?old.url:"";Nm.value=old?old.name||"":"";
+  bindSwatches("sb-sw",c=>color=c);
+  if(!old)setTimeout(()=>U.focus(),60);
+  const err=m=>{const e=$("#sb-err",modal);e.textContent=m;e.style.display="";};
+  $("#subform",modal).onsubmit=async ev=>{
+    ev.preventDefault();
+    const url=normFeedUrl(U.value);if(!U.value.trim()){U.focus();return;}
+    const g=$("#sb-go",modal);g.disabled=true;g.textContent="…";
+    if(old){
+      const urlChanged=url!==old.url;
+      Object.assign(old,{url,name:Nm.value.trim()||old.name,color});
+      state.roEv.forEach((v,k)=>{if(k.startsWith("sub|"+old.id+"|"))state.roEv.delete(k);});
+      subsSave();closeModal();render();if(urlChanged){old.refreshed=0;subRefresh(old,true);}else toast("Abo gespeichert");
+      return;
+    }
+    try{
+      const {name,items}=subParse(await fetchText(url));
+      const s={id:"sub:"+uid(),url,name:Nm.value.trim()||name||new URL(url).hostname,color,visible:true,items,refreshed:Date.now(),error:null};
+      state.subs.push(s);subsSave();closeModal();render();toast(`„${s.name}“ abonniert – ${items.length} Einträge`);
+    }catch(e){err(errText(e));g.disabled=false;g.textContent="Abonnieren";}
+  };
+  if(old){
+    $("#sb-now",modal).onclick=()=>{closeModal();subRefresh(old,true);};
+    $("#sb-del",modal).onclick=()=>{
+      const backup=JSON.parse(JSON.stringify(old));
+      state.subs=state.subs.filter(x=>x!==old);subsSave();closeModal();render();
+      toast(`„${old.name}“ entfernt`,{label:"Rückgängig",fn:()=>{state.subs.push(backup);subsSave();render();}});
+    };
+  }
+}
+function openBdaySettings(){
+  const B=state.bdays,native=isNative()&&isAndroid(),dav=SOURCES.dav.st.enabled&&SOURCES.dav.P();
+  let color=B.color;
+  openModal(`<form class="sheet" id="bdform"><div class="sheet-head"><button type="button" class="link" data-close>Abbrechen</button><h3>🎂 Geburtstage</h3><button class="link strong" type="submit">Sichern</button></div>
+    <div class="group"><label class="row"><span>Geburtstage anzeigen</span><input type="checkbox" class="switch" id="bd-on"></label></div>
+    <div class="group"><div class="row"><span style="font-weight:600">Woher</span></div>
+      ${native?`<label class="row"><span>Kontakte auf dem Handy</span><input type="checkbox" class="switch" id="bd-phone"></label>`:""}
+      <label class="row"><span>Adressbücher im CalDAV-Konto${dav?"":" <small style='color:var(--muted)'>(nicht verbunden)</small>"}</span><input type="checkbox" class="switch" id="bd-dav" ${dav?"":"disabled"}></label></div>
+    <div class="group"><div class="row"><span>Erinnerung</span><select id="bd-rem"><option value="off">Keine</option><option value="day">Am Tag um 9:00</option><option value="before">Am Vortag um 9:00</option><option value="both">Am Vortag und am Tag</option></select></div>
+      <label class="row"><span>Alter anzeigen</span><input type="checkbox" class="switch" id="bd-age"></label></div>
+    <div class="group">${swatchesHtml("bd-sw",color)}</div>
+    <p class="hint">${B.refreshed?`${B.list.length} Geburtstage · zuletzt geladen ${new Date(B.refreshed).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})}`:"Noch nicht geladen."}${B.error?`<br><span style="color:#D9443F">⚠️ ${esc(B.error)}</span>`:""}${native?"<br>Für die Handy-Kontakte fragt Android einmal nach der Erlaubnis. Tagwerk liest nur Namen und Geburtstage.":""}</p>
+    ${B.enabled?`<div class="choice"><button type="button" id="bd-now">Jetzt aktualisieren</button></div>`:""}
+  </form>`);
+  const f=k=>$("#"+k,modal);
+  f("bd-on").checked=!!B.enabled||!B.refreshed;if(f("bd-phone"))f("bd-phone").checked=B.phone!==false;f("bd-dav").checked=dav&&B.dav!==false;
+  f("bd-rem").value=B.remind||"day";f("bd-age").checked=B.age!==false;
+  bindSwatches("bd-sw",c=>color=c);
+  $("#bdform",modal).onsubmit=ev=>{
+    ev.preventDefault();
+    const was=B.enabled,srcChanged=(f("bd-phone")&&f("bd-phone").checked!==(B.phone!==false))||(f("bd-dav").checked!==(B.dav!==false));
+    Object.assign(B,{enabled:f("bd-on").checked,phone:f("bd-phone")?f("bd-phone").checked:B.phone,dav:dav?f("bd-dav").checked:B.dav,remind:f("bd-rem").value,age:f("bd-age").checked,color});
+    if(B.enabled)B.visible=true;
+    bdaySave();closeModal();render();
+    if(B.enabled&&(!was||srcChanged||!B.refreshed))bdayRefresh(true);
+  };
+  if(f("bd-now"))f("bd-now").onclick=()=>{closeModal();bdayRefresh(true);};
+}
+/* Nur-Lesen-Ansicht für Abo-Termine und Geburtstage */
+function openReadOnly(id,date){
+  const ev=state.roEv.get(id);if(!ev)return;
+  const d=date?parseLocal(date):today0();
+  if(ev.ro==="bday"){
+    const p=ev.person,age=p.y?d.getFullYear()-p.y:null;
+    openModal(`<div class="sheet"><div class="sheet-head"><span></span><h3>🎂 ${esc(p.n)}</h3><button class="link strong" data-close>OK</button></div>
+      <p class="hint" style="font-size:15px">${fmtDayLong(d)} ${d.getFullYear()}${age>0?` · wird <b>${age}</b>`:""}${p.y?`<br>geboren am ${p.d}.${p.m}.${p.y}`:""}</p>
+      <p class="hint">Aus deinen Kontakten · Einstellungen unter Seitenleiste → 🎂 Geburtstage</p></div>`);
+    return;
+  }
+  const occ=[];roOccurrences(startOfDay(d),addDays(startOfDay(d),1),occ);
+  const o=occ.find(x=>x.ev.id===id)||{start:d,end:d,allDay:ev.allDay};
+  const when=o.allDay?`${fmtDayLong(o.start)} · ganztägig`:`${fmtDayLong(o.start)} · ${hm(o.start)}–${hm(o.end)} Uhr`;
+  const sub=subOf(ev.cal);
+  openModal(`<div class="sheet"><div class="sheet-head"><span></span><h3>${esc(ev.title)}</h3><button class="link strong" data-close>OK</button></div>
+    <p class="hint" style="font-size:15px">${esc(when)}</p>
+    ${ev.location?`<div class="group" style="padding:12px 14px"><div style="overflow-wrap:anywhere">📍 ${esc(ev.location)}</div><div style="margin-top:10px">${navBtn(ev.location)}</div></div>`:""}
+    ${ev.notes?`<div class="group" style="padding:12px 14px;white-space:pre-wrap;font-size:14px">${esc(ev.notes)}</div>`:""}
+    <p class="hint">🔗 Aus dem Abo „${esc(sub?sub.name:ev.subName||"")}“ – schreibgeschützt.</p>
+    <div class="choice"><button type="button" id="ro-copy">In eigenen Kalender kopieren</button></div></div>`);
+  $("#ro-copy",modal).onclick=()=>{closeModal();openEditor(null,{draft:{title:ev.title,location:ev.location||"",notes:ev.notes||"",allDay:o.allDay,start:toLocal(o.start),end:toLocal(o.allDay?addDays(o.end,-1):o.end)}});};
+}
 /* ---------- Benachrichtigungen & Widget (Android) ---------- */
 const REMIND_T=[[null,"Keine"],[0,"Zum Termin"],[5,"5 Min. vorher"],[10,"10 Min. vorher"],[15,"15 Min. vorher"],[30,"30 Min. vorher"],[60,"1 Std. vorher"],[120,"2 Std. vorher"],[1440,"1 Tag vorher"]];
 const REMIND_AD=[[null,"Keine"],[-420,"Am Tag um 7:00"],[-540,"Am Tag um 9:00"],[360,"Am Vortag um 18:00"],[900,"Am Vortag um 9:00"]];
@@ -2310,8 +2617,36 @@ async function notifInit(){
     await L.createChannel({id:"tagesuebersicht",name:"Tagesübersicht",description:"Morgens: deine Termine für heute",importance:3,visibility:1});
   }catch(e){}
   await notifCheckPerm(!state.notif.asked);
-  try{L.addListener("localNotificationActionPerformed",a=>{const d=a&&a.notification&&a.notification.extra&&a.notification.extra.date;if(d)goDate(parseLocal(d));});}catch(e){}
+  /* Knöpfe in der Benachrichtigung: später erinnern / Aufgabe erledigt */
+  try{await L.registerActionTypes({types:[
+    {id:"tw-event",actions:[{id:"snooze10",title:"In 10 Min. nochmal"},{id:"snooze60",title:"In 1 Std."}]},
+    {id:"tw-task",actions:[{id:"snooze10",title:"In 10 Min. nochmal"},{id:"done",title:"✓ Erledigt"}]}
+  ]});}catch(e){}
+  try{L.addListener("localNotificationActionPerformed",a=>notifAction(a));}catch(e){}
   render();
+}
+/* Verschobene Erinnerungen bleiben auch beim Neuplanen erhalten */
+const SNOOZE_KEY="tagwerk:snooze";
+state.snooze=(lsGet(SNOOZE_KEY)||[]).filter(x=>x&&x.at>Date.now());
+function snoozeSave(){state.snooze=state.snooze.filter(x=>x.at>Date.now()-60000);lsSet(SNOOZE_KEY,state.snooze);}
+async function notifAction(a){
+  const n=a&&a.notification||{},x=n.extra||{},act=a&&a.actionId;
+  const L=LN();
+  if(act==="snooze10"||act==="snooze60"){
+    const min=act==="snooze10"?10:60,at=Date.now()+min*60000;
+    state.snooze.push({id:hashId("z|"+n.id+"|"+at),at,title:n.title||"Erinnerung",body:n.body||"",type:n.actionTypeId||(x.kind==="task"?"tw-task":"tw-event"),extra:x});
+    snoozeSave();_planSig="";
+    try{if(L&&L.removeDeliveredNotifications)await L.removeDeliveredNotifications({notifications:[{id:n.id}]});}catch(e){}
+    doSchedule();toast(`Erinnere dich in ${min===10?"10 Minuten":"1 Stunde"} wieder`);
+    return;
+  }
+  if(act==="done"&&x.taskId){
+    const t=allTasks().find(y=>y.id===x.taskId);
+    if(t&&!t.done)taskToggle(t.id);
+    try{if(L&&L.removeDeliveredNotifications)await L.removeDeliveredNotifications({notifications:[{id:n.id}]});}catch(e){}
+    return;
+  }
+  if(x.date)goDate(parseLocal(x.date));
 }
 async function notifCheckPerm(ask){
   const L=LN();if(!L)return;
@@ -2347,19 +2682,20 @@ async function doSchedule(){
   if(!L||N.perm!=="granted")return;
   const list=[];
   if(N.remind)for(const o of occ){
-    const S=srcOfInst(o.ev.id);
+    if(o.ro==="sub")continue; /* Abos: keine Erinnerungen */
+    const S=o.ro?null:srcOfInst(o.ev.id);
     if(S&&S.key==="dev"&&!N.devToo)continue; /* sonst übernimmt die Kalender-App des Kontos */
-    const rs=S?normRem(o.ev.remind):effRemind(o.ev);
+    const rs=o.ro==="bday"?(BDAY_REM[state.bdays.remind]||[]):S?normRem(o.ev.remind):effRemind(o.ev);
     const when=o.allDay?`${relDay(o.start)} · ganztägig`:`${relDay(o.start)} um ${hm(o.start)} Uhr`;
     const loc=o.ev.location?` · ${o.ev.location}`:"";
     for(const r of rs){
       const at=o.start.getTime()-r*60000;
       if(at<Date.now()+5000||at>to.getTime())continue;
-      list.push({id:hashId("r|"+o.key+"|"+r),title:o.title,body:when+loc,schedule:{at:new Date(at),allowWhileIdle:true},channelId:"erinnerungen",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",extra:{date:ymd(o.start)},isExactNotification:!!N.exact,autoCancel:true});
+      list.push({id:hashId("r|"+o.key+"|"+r),title:o.title,body:when+loc,schedule:{at:new Date(at),allowWhileIdle:true},channelId:"erinnerungen",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",actionTypeId:"tw-event",extra:{date:ymd(o.start),kind:"event"},isExactNotification:!!N.exact,autoCancel:true});
     }
   }
   if(N.remind)for(const o of occ){
-    if(o.allDay||!o.ev.location)continue;
+    if(o.allDay||!o.ev.location||o.ro)continue;
     const S=srcOfInst(o.ev.id);
     const on=S?travelFlag(S,S.st.byKey.get(o.ev.id)):effTravel(o.ev);
     if(!on||o.start.getTime()<Date.now())continue;
@@ -2367,7 +2703,7 @@ async function doSchedule(){
     if(!t||t.err)continue;
     const at=o.start.getTime()-t.rounded*60000;
     if(at<Date.now()+5000||at>to.getTime())continue;
-    list.push({id:hashId("t|"+o.key),title:"🚗 Zeit zum Losfahren: "+o.title,body:`Fahrzeit ca. ${fmtMin(t.min)} · Termin ${relDay(o.start).toLowerCase()==="heute"?"":relDay(o.start)+" "}um ${hm(o.start)} Uhr · ${o.ev.location}`,schedule:{at:new Date(at),allowWhileIdle:true},channelId:"erinnerungen",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",extra:{date:ymd(o.start)},isExactNotification:!!N.exact,autoCancel:true});
+    list.push({id:hashId("t|"+o.key),title:"🚗 Zeit zum Losfahren: "+o.title,body:`Fahrzeit ca. ${fmtMin(t.min)} · Termin ${relDay(o.start).toLowerCase()==="heute"?"":relDay(o.start)+" "}um ${hm(o.start)} Uhr · ${o.ev.location}`,schedule:{at:new Date(at),allowWhileIdle:true},channelId:"erinnerungen",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",actionTypeId:"tw-event",extra:{date:ymd(o.start),kind:"event"},isExactNotification:!!N.exact,autoCancel:true});
   }
   if(N.remind)for(const t of openTasks()){
     if(!t.due)continue;
@@ -2377,7 +2713,7 @@ async function doSchedule(){
     for(const r of effTaskRemind(t)){
       const at=base-r*60000;
       if(at<Date.now()+5000||at>to.getTime())continue;
-      list.push({id:hashId("k|"+t.id+"|"+r),title:"☐ "+(t.title||"Aufgabe"),body:when+(t.prio?" · Hohe Priorität":""),schedule:{at:new Date(at),allowWhileIdle:true},channelId:"erinnerungen",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",extra:{date:ymd(d)},isExactNotification:!!N.exact,autoCancel:true});
+      list.push({id:hashId("k|"+t.id+"|"+r),title:"☐ "+(t.title||"Aufgabe"),body:when+(t.prio?" · Hohe Priorität":""),schedule:{at:new Date(at),allowWhileIdle:true},channelId:"erinnerungen",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",actionTypeId:"tw-task",extra:{date:ymd(d),kind:"task",taskId:t.id},isExactNotification:!!N.exact,autoCancel:true});
     }
   }
   if(N.daily){
@@ -2394,6 +2730,8 @@ async function doSchedule(){
         schedule:{at,allowWhileIdle:true},channelId:"tagesuebersicht",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",extra:{date:ymd(d)},isExactNotification:!!N.exact,autoCancel:true});
     }
   }
+  snoozeSave();
+  for(const z of state.snooze)if(z.at>Date.now()+2000)list.push({id:z.id,title:z.title,body:z.body,schedule:{at:new Date(z.at),allowWhileIdle:true},channelId:"erinnerungen",smallIcon:"ic_stat_tagwerk",iconColor:"#D4552C",actionTypeId:z.type,extra:Object.assign({},z.extra,{snoozed:true}),isExactNotification:!!N.exact,autoCancel:true});
   list.sort((a,b)=>a.schedule.at-b.schedule.at);
   if(list.length>400)list.length=400;
   const sig=JSON.stringify(list.map(n=>[n.id,+n.schedule.at,n.title,n.body]));
@@ -3274,11 +3612,18 @@ document.addEventListener("click",e=>{
     case "view":state.view=el.dataset.v;if(state.search){state.search="";search.value="";$("#searchbox").classList.remove("has");}savePrefs();render();break;
     case "pick":{const pd=parseLocal(d);if(sameDay(pd,state.selected)&&window.matchMedia("(min-width:761px)").matches){openEditor(null,{date:d});break;}state.selected=pd;if(pd.getMonth()!==state.cursor.getMonth())state.cursor=new Date(pd);render();break;}
     case "goday":goDate(parseLocal(d),"day");break;
-    case "open":e.stopPropagation();openEditor(el.dataset.id,{date:d});break;
+    case "open":e.stopPropagation();if(/^(sub|bday)\|/.test(el.dataset.id||"")){openReadOnly(el.dataset.id,d);break;}openEditor(el.dataset.id,{date:d});break;
+    case "togglesub":{const x=subOf(el.dataset.id);if(x){x.visible=x.visible===false;subsSave();render();}break;}
+    case "editsub":e.stopPropagation();openSubEditor(el.dataset.id);break;
+    case "newsub":document.body.classList.remove("drawer");openSubEditor(null);break;
+    case "togglebday":state.bdays.visible=state.bdays.visible===false;bdaySave();render();break;
+    case "bdayset":e.stopPropagation();document.body.classList.remove("drawer");openBdaySettings();break;
     case "new":if(state.view==="tasks"&&!state.search){openTaskEditor(null,{});break;}openEditor(null,{date:d||ymd(state.selected)});break;
     case "tnew":e.stopPropagation();openTaskEditor(null,{date:d||""});break;
     case "topen":e.stopPropagation();openTaskEditor(el.dataset.id);break;
     case "tdone":e.stopPropagation();taskToggle(el.dataset.id);break;
+    case "yd":goDate(parseLocal(el.dataset.date),"day");break;
+    case "ym":{const x=parseLocal(el.dataset.date);goDate(sameDay(new Date(x.getFullYear(),x.getMonth(),1),new Date(today0().getFullYear(),today0().getMonth(),1))?today0():x,"month");break;}
     case "ttab":state.taskTab=el.dataset.tab;render();break;
     case "treload":davTasksLoad(true);render();break;
     case "tmklist":{el.disabled=true;DavCal.makeCalendar("Aufgaben",["VTODO"]).then(r=>{state.lastTaskList="dav:"+r.id;lsSet("tagwerk:prefs",Object.assign(lsGet("tagwerk:prefs")||{},{lastTaskList:state.lastTaskList}));toast("Aufgabenliste „Aufgaben“ angelegt");return davTasksLoad(true);}).catch(err=>{el.disabled=false;toast(errText(err));});break;}
@@ -3304,7 +3649,7 @@ document.addEventListener("keydown",e=>{
   if(k==="arrowleft")nav(-1);else if(k==="arrowright")nav(1);
   else if(k==="t")goDate(today0());
   else if(k==="n"){e.preventDefault();openEditor(null,{date:ymd(state.selected)});}
-  else if(k==="m"||k==="w"||k==="d"||k==="l"||k==="a"){state.view={m:"month",w:"week",d:"day",l:"list",a:"tasks"}[k];savePrefs();render();}
+  else if(k==="j"||k==="m"||k==="w"||k==="d"||k==="l"||k==="a"){state.view={j:"year",m:"month",w:"week",d:"day",l:"list",a:"tasks"}[k];savePrefs();render();}
   else if(k==="/"){e.preventDefault();search.focus();}
 });
 setInterval(()=>{if(modal.hidden&&(state.view==="week"||state.view==="day"))render();},60000);
