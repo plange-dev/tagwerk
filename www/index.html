@@ -2084,7 +2084,16 @@ const DavCal=(()=>{
   }
   async function webdavDelete(href,etag){const h={};if(etag)h["If-Match"]=etag;const r=await http("DELETE",href,{headers:h});if(r.status===401)throw authErr();}
   async function webdavMove(href,dest,etag){const h={"Destination":dest,"Overwrite":"F"};if(etag)h["If-Match"]=etag;const r=await http("MOVE",href,{headers:h});if(r.status===401)throw authErr();if(r.status>=300)throw new Error("Umbenennen: HTTP "+r.status);}
+  /* Tagwerk Server erkennen: /.well-known/tagwerk liefert u. a. den Notizen-Ordner */
+  async function tagwerkInfo(){
+    if(!cred||!cred.base)return null;
+    const o=new URL(cred.base).origin;
+    try{const r=await http("GET",o+"/.well-known/tagwerk",{headers:{"Accept":"application/json"}});
+      if(r.status!==200)return null;const j=JSON.parse(r.text);return j&&j.server==="tagwerk"?Object.assign({origin:o},j):null;}
+    catch(e){return null;}
+  }
   return {
+    tagwerkInfo,
     webdavList,webdavMkcol,webdavGet,webdavPut,webdavDelete,webdavMove,
     listBirthdays,
     listTasks,saveTask,deleteTask,makeCalendar,updateCalendar,deleteCalendar,
@@ -2598,8 +2607,17 @@ function openNoteEditor(id){
   paint();
 }
 /* --- Sync mit einem WebDAV-Ordner (z. B. Nextcloud „Notes“) --- */
+let twNotes={key:"",url:""};
+async function detectTagwerkNotes(){
+  const c=DavCal.creds&&DavCal.creds();if(!c||!c.base)return "";
+  const key=c.base+"|"+c.user;if(twNotes.key===key)return twNotes.url;
+  const i=await DavCal.tagwerkInfo();
+  twNotes={key,url:i&&i.notes?i.origin+String(i.notes).replace("{user}",encodeURIComponent(String(c.user).toLowerCase())):""};
+  return twNotes.url;
+}
 function notesDefaultUrl(){
   const c=DavCal.creds&&DavCal.creds();if(!c||!c.home)return "";
+  if(twNotes.url&&twNotes.key===c.base+"|"+c.user)return twNotes.url;
   const m=String(c.home).match(/^(https?:\/\/[^/]+(?:\/[^/]+)*?)\/remote\.php\/dav\/calendars\/([^/]+)\//);
   return m?`${m[1]}/remote.php/dav/files/${m[2]}/Notes/`:"";
 }
@@ -2608,6 +2626,7 @@ async function notesSync(){
   const NS_=state.notesSync;
   if(!NS_.enabled||state.noteSyncing)return;
   if(!(SOURCES.dav.st.enabled&&SOURCES.dav.P())){NS_.error="Kein CalDAV-Konto verbunden";notesPersistMeta();render();return;}
+  if(!NS_.url)await detectTagwerkNotes();
   let base=NS_.url||notesDefaultUrl();if(!base){NS_.error="Kein Notizen-Ordner eingestellt";notesPersistMeta();render();return;}
   if(!base.endsWith("/"))base+="/";
   state.noteSyncing=true;render();
@@ -2674,7 +2693,7 @@ function openNotesSync(){
   openModal(`<form class="sheet" id="nsform"><div class="sheet-head"><button type="button" class="link" data-close>Abbrechen</button><h3>Notizen synchronisieren</h3><button class="link strong" type="submit">Sichern</button></div>
     <div class="group"><label class="row"><span>Mit Ordner synchronisieren</span><input type="checkbox" class="switch" id="ns-on" ${dav?"":"disabled"}></label>
     <label class="row"><span>Ordner (WebDAV)</span><input id="ns-url" type="url" placeholder="${esc(def||"https://…/Notes/")}" autocapitalize="none" spellcheck="false"></label></div>
-    <p class="hint">${dav?`Angemeldet wird mit deinem CalDAV-Konto „${esc(DavCal.accountName())}“. Jede Notiz wird eine eigene <b>.md-Datei</b> – bei Nextcloud im Ordner „Notes“, so siehst du sie auch in der Nextcloud-App „Notizen“ und in Dateien.${def?"":"<br>Bei deinem Konto kenne ich den Ordner nicht automatisch – trag die WebDAV-Adresse des Ordners ein."}`:"Verbinde zuerst ein CalDAV-Konto (z. B. Nextcloud) in der Seitenleiste."}<br>Der Tagwerk Server bekommt den Notizen-Ordner in einer kommenden Version.</p>
+    <p class="hint">${dav?`Angemeldet wird mit deinem CalDAV-Konto „${esc(DavCal.accountName())}“. Jede Notiz wird eine eigene <b>.md-Datei</b> – beim <b>Tagwerk Server</b> im eigenen Notizen-Ordner, bei Nextcloud im Ordner „Notes“ (dann auch in der Nextcloud-App „Notizen“ und in Dateien).<span id="ns-def">${def?`<br>Erkannter Ordner: <code>${esc(def)}</code>`:"<br>Bei deinem Konto kenne ich den Ordner nicht automatisch – trag die WebDAV-Adresse des Ordners ein."}</span>`:"Verbinde zuerst ein CalDAV-Konto (Tagwerk Server oder Nextcloud) in der Seitenleiste."}</p>
     ${NS_.enabled?`<div class="choice"><button type="button" id="ns-now">Jetzt synchronisieren</button></div>`:""}</form>`);
   const f=k=>$("#"+k,modal);
   f("ns-on").checked=!!NS_.enabled&&dav;f("ns-url").value=NS_.url||"";
@@ -2685,6 +2704,7 @@ function openNotesSync(){
     notesPersistMeta();closeModal();render();if(NS_.enabled)notesSync();
   };
   if(f("ns-now"))f("ns-now").onclick=()=>{closeModal();notesSync();};
+  if(dav&&!def)detectTagwerkNotes().then(u=>{const el=f("ns-def");if(!u||!el)return;f("ns-url").placeholder=u;el.innerHTML=`<br>Tagwerk Server erkannt – Ordner: <code>${esc(u)}</code>`;});
 }
 /* ---------- Kalender-Abos (ICS-Links) & Geburtstage ---------- */
 const SUBS_KEY="tagwerk:subs",BDAY_KEY="tagwerk:bdays",SUB_TTL=6*3600e3;
