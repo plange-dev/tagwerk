@@ -3,7 +3,7 @@
 Was fertig ist, was als Nächstes kommt und was geplant ist – für die **Tagwerk-App** und den **[Tagwerk Server](https://github.com/plange-dev/tagwerk-server)**.
 Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihenfolge.
 
-**Legende:** ✅ fertig · 🔜 als Nächstes · 📋 geplant
+**Legende:** ✅ fertig · 🧪 in der Nightly-Testversion · 🔜 als Nächstes · 📋 geplant
 
 ---
 
@@ -32,13 +32,13 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 
 ---
 
-## 🔜 Etappe 1 – Schnell spürbar (App)
-- 🔜 **Kalender abonnieren** – ICS-Link für Schulferien, Müllabfuhr, Vereine; aktualisiert sich selbst
-- 🔜 **Geburtstage aus den Kontakten** – automatisch jährlich, mit Erinnerung
-- 🔜 **Kalenderwochen & Jahresansicht** – KW in Monat und Woche, das Jahr auf einen Blick
-- 🔜 **„Später erinnern“** – „In 10 Min. nochmal“ und „Erledigt“ direkt in der Benachrichtigung
+## 🧪 Etappe 1 – Schnell spürbar (App) · in Nightly 1.0.41 zum Testen
+- 🧪 **Kalender abonnieren** – ICS-Link für Schulferien, Müllabfuhr, Vereine; aktualisiert sich selbst
+- 🧪 **Geburtstage aus den Kontakten** – Handy-Kontakte und CardDAV-Adressbücher, mit Alter und Erinnerung
+- 🧪 **Kalenderwochen & Jahresansicht** – KW in Monat und Woche, das Jahr auf einen Blick
+- 🧪 **„Später erinnern“** – „In 10 Min. nochmal“, „In 1 Std.“ und bei Aufgaben „Erledigt“ direkt in der Benachrichtigung
 
-## 📋 Etappe 2 – Bedienung (App)
+## 🔜 Etappe 2 – Bedienung (App)
 - 📋 **Termine ziehen** – per Finger verschieben und die Dauer ändern
 - 📋 **Videokonferenz-Links** – Teams, Zoom, Meet erkennen → Knopf „Beitreten“
 - 📋 **Wetter** in der Tagesansicht
