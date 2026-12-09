@@ -33,7 +33,7 @@ Eigenständige Kalender-App mit eigenem Design.
 - **Navigation:** Tippen auf das Pfeil-Symbol öffnet die Route in Google Maps (auf Android zusätzlich „Andere Navi-App“, z. B. Waze oder OsmAnd)
 - Wiederkehrende Termine, eigene Kalender mit Farben, Suche, Farbdesigns (hell/dunkel, eigene Akzentfarbe)
 - **Aufgaben:** To-dos mit Fälligkeit, Uhrzeit, Priorität und Erinnerungen; eigene Ansicht „Aufgaben“, fällige Aufgaben auch im Tag, in der Liste und im Monat. Schnell eintragen mit `Aufgabe: Freitag Steuer abgeben`. Mit einem CalDAV-Konto (z. B. Nextcloud) werden sie als VTODO synchronisiert – sichtbar auch in Nextcloud Tasks, Thunderbird oder Tasks.org
-- **Notizen:** in Markdown mit Checklisten zum Abhaken; Sync mit einem WebDAV-Ordner, z. B. dem Nextcloud-Ordner „Notes“ (jede Notiz eine `.md`-Datei)
+- **Notizen:** in Markdown mit Checklisten zum Abhaken; Sync mit dem Notizen-Ordner im Tagwerk Server (automatisch erkannt) oder einem WebDAV-Ordner, z. B. dem Nextcloud-Ordner „Notes“ (jede Notiz eine `.md`-Datei)
 - **Handy-Konten (Android):** zeigt und bearbeitet die Termine aller Kalender-Konten auf dem Handy
   (Google, Samsung, Outlook/Exchange, CalDAV über DAVx⁵ …) – Synchronisation in beide Richtungen
   übernimmt Android. Vorhandene Tagwerk-Termine lassen sich in ein Konto übertragen.
