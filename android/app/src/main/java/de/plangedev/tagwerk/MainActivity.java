@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TagwerkWidgetPlugin.class);
         registerPlugin(UpdatePlugin.class);
         registerPlugin(ScanPlugin.class);
+        registerPlugin(ContactsPlugin.class);
         rememberLink(getIntent());
         super.onCreate(savedInstanceState);
     }
