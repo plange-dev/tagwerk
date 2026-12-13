@@ -36,11 +36,11 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 
 ---
 
-## 🔜 Etappe 2 – Bedienung (App) · als Nächstes
-- 🔜 **Termine ziehen** – per Finger verschieben und die Dauer ändern
-- 🔜 **Videokonferenz-Links** – Teams, Zoom, Meet erkennen → Knopf „Beitreten“
-- 🔜 **Wetter** in der Tagesansicht
-- 🔜 **Zeitzonen** für Reisen und Flüge
+## 🧪 Etappe 2 – Bedienung (App) · in Nightly
+- 🧪 **Termine ziehen** – lange drücken und verschieben, unten am Termin die Dauer ziehen; im Monat auf einen anderen Tag ziehen
+- 🧪 **Videokonferenz-Links** – Teams, Zoom, Meet, Webex, Jitsi, Nextcloud Talk u. a. erkennen → Knopf „Beitreten“
+- 🧪 **Wetter** – Vorhersage im Kopf jedes Tages, bei Terminen mit Ort das Wetter zur Uhrzeit dort (Open-Meteo, ohne Konto)
+- 🧪 **Zeitzonen** – Beginn und Ende in eigener Zeitzone, z. B. Abflug Frankfurt → Landung New York; auch per CalDAV
 
 ## 📋 Etappe 3 – Ökosystem (Server)
 - 📋 **Geteilte Kalender** – z. B. ein Familienkalender für alle Benutzer, auch nur lesend
