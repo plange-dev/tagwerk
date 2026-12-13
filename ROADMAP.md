@@ -26,6 +26,7 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 - ✅ **Geburtstage** aus Handy-Kontakten und CardDAV-Adressbüchern, mit Alter und Erinnerung
 - ✅ **Jahresansicht** und Kalenderwochen in allen Ansichten
 - ✅ **„Später erinnern“** – „In 10 Min. nochmal“, „In 1 Std.“ und bei Aufgaben „Erledigt“ in der Benachrichtigung
+- ✅ **Notizen** in Markdown mit Checklisten – Sync mit dem Notizen-Ordner im Tagwerk Server (wird automatisch erkannt) oder einem WebDAV-Ordner wie Nextcloud „Notes“
 
 ### Tagwerk Server
 - ✅ Kalender, Aufgaben und Kontakte selbst hosten (CalDAV/CardDAV)
@@ -42,13 +43,16 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 - 🧪 **Wetter** – Vorhersage im Kopf jedes Tages, bei Terminen mit Ort das Wetter zur Uhrzeit dort (Open-Meteo, ohne Konto)
 - 🧪 **Zeitzonen** – Beginn und Ende in eigener Zeitzone, z. B. Abflug Frankfurt → Landung New York; auch per CalDAV
 
-## 📋 Etappe 3 – Ökosystem (Server)
+## 🔜 Etappe 3 – Tagwerk als vollwertige Android-Kalender-App
+- 🔜 **Vom System als vollständige Kalender-App erkannt** – auch wenn Tagwerk per APK installiert ist, nicht aus dem Play Store
+- 🔜 **Als Standard-Kalender festlegen** – Tagwerk lässt sich in Android als Standard-App für Kalender eintragen
+
+## 📋 Etappe 4 – Ökosystem (Server)
 - 📋 **Geteilte Kalender** – z. B. ein Familienkalender für alle Benutzer, auch nur lesend
 - 📋 **Raspberry-Pi-Image** – SD-Karte schreiben, einstecken, fertig
-- ✅ **Notizen** – Markdown mit Checklisten, Sync mit dem Notizen-Ordner im Tagwerk Server (wird automatisch erkannt) oder einem WebDAV-Ordner wie Nextcloud „Notes“ · Release 1.0.33, Server v0.4.1
 - 📋 **Kontakte** – CardDAV, Adressen direkt für Termine und Navigation
 
-## 📋 Etappe 4 – Zusammenarbeit & Extras
+## 📋 Etappe 5 – Zusammenarbeit & Extras
 - 📋 **Einladungen** – Personen einladen, Zu- und Absage per E-Mail
 - 📋 **Freie Zeit finden** – Vorschlag, wann alle Beteiligten Zeit haben
 - 📋 **Auswertung** – Zeit pro Kalender, z. B. Arbeit oder Sport
