@@ -27,6 +27,10 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 - ✅ **Jahresansicht** und Kalenderwochen in allen Ansichten
 - ✅ **„Später erinnern“** – „In 10 Min. nochmal“, „In 1 Std.“ und bei Aufgaben „Erledigt“ in der Benachrichtigung
 - ✅ **Notizen** in Markdown mit Checklisten – Sync mit dem Notizen-Ordner im Tagwerk Server (wird automatisch erkannt) oder einem WebDAV-Ordner wie Nextcloud „Notes“
+- ✅ **Termine ziehen** – lange drücken und verschieben, unten am Termin die Dauer ziehen; im Monat auf einen anderen Tag ziehen
+- ✅ **Videokonferenz-Links** – Teams, Zoom, Meet, Webex, Jitsi, Nextcloud Talk u. a. erkennen → Knopf „Beitreten“
+- ✅ **Wetter** – Vorhersage im Kopf jedes Tages, bei Terminen mit Ort das Wetter zur Uhrzeit dort (Open-Meteo, ohne Konto)
+- ✅ **Zeitzonen** – Beginn und Ende in eigener Zeitzone, z. B. Abflug Frankfurt → Landung New York; auch per CalDAV
 
 ### Tagwerk Server
 - ✅ Kalender, Aufgaben und Kontakte selbst hosten (CalDAV/CardDAV)
@@ -36,12 +40,6 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 - ✅ Zwei Kanäle: Stabil und Nightly, Update mit einem Befehl
 
 ---
-
-## 🧪 Etappe 2 – Bedienung (App) · in Nightly
-- 🧪 **Termine ziehen** – lange drücken und verschieben, unten am Termin die Dauer ziehen; im Monat auf einen anderen Tag ziehen
-- 🧪 **Videokonferenz-Links** – Teams, Zoom, Meet, Webex, Jitsi, Nextcloud Talk u. a. erkennen → Knopf „Beitreten“
-- 🧪 **Wetter** – Vorhersage im Kopf jedes Tages, bei Terminen mit Ort das Wetter zur Uhrzeit dort (Open-Meteo, ohne Konto)
-- 🧪 **Zeitzonen** – Beginn und Ende in eigener Zeitzone, z. B. Abflug Frankfurt → Landung New York; auch per CalDAV
 
 ## 🔜 Etappe 3 – Tagwerk als vollwertige Android-Kalender-App
 - 🔜 **Vom System als vollständige Kalender-App erkannt** – auch wenn Tagwerk per APK installiert ist, nicht aus dem Play Store
