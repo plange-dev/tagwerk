@@ -31,6 +31,10 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 - ✅ **Videokonferenz-Links** – Teams, Zoom, Meet, Webex, Jitsi, Nextcloud Talk u. a. erkennen → Knopf „Beitreten“
 - ✅ **Wetter** – Vorhersage im Kopf jedes Tages, bei Terminen mit Ort das Wetter zur Uhrzeit dort (Open-Meteo, ohne Konto)
 - ✅ **Zeitzonen** – Beginn und Ende in eigener Zeitzone, z. B. Abflug Frankfurt → Landung New York; auch per CalDAV
+- ✅ **Vom System als vollständige Kalender-App erkannt** – auch per APK installiert: Uhr/Widgets öffnen Tagwerk, „Zum Kalender hinzufügen“ aus Mail und Browser, Termine anzeigen, .ics-Dateien öffnen und teilen, webcal-Abos
+- ✅ **Als Standard-Kalender festlegen** – Optionen → „Als Standard-Kalender festlegen“ zeigt, welche App gerade Standard ist, und führt durch das Umstellen
+- ✅ **Kurzbefehle am App-Symbol** – Neuer Termin, Neue Aufgabe, Neue Notiz, Heute
+- ✅ **Updates wie aus dem Store** – Tagwerk installiert seine Updates selbst, ab Android 12 ohne Rückfrage
 
 ### Tagwerk Server
 - ✅ Kalender, Aufgaben und Kontakte selbst hosten (CalDAV/CardDAV)
@@ -41,13 +45,7 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 
 ---
 
-## 🧪 Etappe 3 – Tagwerk als vollwertige Android-Kalender-App · in Nightly
-- 🧪 **Vom System als vollständige Kalender-App erkannt** – auch per APK installiert: Uhr/Widgets öffnen Tagwerk, „Zum Kalender hinzufügen“ aus Mail und Browser, Termine anzeigen, .ics-Dateien öffnen und teilen, webcal-Abos
-- 🧪 **Als Standard-Kalender festlegen** – Optionen → „Als Standard-Kalender festlegen“ zeigt, welche App gerade Standard ist, und führt durch das Umstellen
-- 🧪 **Kurzbefehle am App-Symbol** – Neuer Termin, Neue Aufgabe, Neue Notiz, Heute
-- 🧪 **Updates wie aus dem Store** – Tagwerk installiert seine Updates selbst, ab Android 12 ohne Rückfrage
-
-## 📋 Etappe 4 – Ökosystem (Server)
+## 🔜 Etappe 4 – Ökosystem (Server) · als Nächstes
 - 📋 **Geteilte Kalender** – z. B. ein Familienkalender für alle Benutzer, auch nur lesend
 - 📋 **Raspberry-Pi-Image** – SD-Karte schreiben, einstecken, fertig
 - 📋 **Kontakte** – CardDAV, Adressen direkt für Termine und Navigation
