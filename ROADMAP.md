@@ -41,9 +41,11 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 
 ---
 
-## 🔜 Etappe 3 – Tagwerk als vollwertige Android-Kalender-App
-- 🔜 **Vom System als vollständige Kalender-App erkannt** – auch wenn Tagwerk per APK installiert ist, nicht aus dem Play Store
-- 🔜 **Als Standard-Kalender festlegen** – Tagwerk lässt sich in Android als Standard-App für Kalender eintragen
+## 🧪 Etappe 3 – Tagwerk als vollwertige Android-Kalender-App · in Nightly
+- 🧪 **Vom System als vollständige Kalender-App erkannt** – auch per APK installiert: Uhr/Widgets öffnen Tagwerk, „Zum Kalender hinzufügen“ aus Mail und Browser, Termine anzeigen, .ics-Dateien öffnen und teilen, webcal-Abos
+- 🧪 **Als Standard-Kalender festlegen** – Optionen → „Als Standard-Kalender festlegen“ zeigt, welche App gerade Standard ist, und führt durch das Umstellen
+- 🧪 **Kurzbefehle am App-Symbol** – Neuer Termin, Neue Aufgabe, Neue Notiz, Heute
+- 🧪 **Updates wie aus dem Store** – Tagwerk installiert seine Updates selbst, ab Android 12 ohne Rückfrage
 
 ## 📋 Etappe 4 – Ökosystem (Server)
 - 📋 **Geteilte Kalender** – z. B. ein Familienkalender für alle Benutzer, auch nur lesend

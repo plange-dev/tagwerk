@@ -281,6 +281,14 @@ body.dragmode #view{touch-action:none}
 .ai-btns{display:flex;gap:6px;align-items:center}
 .navbtn.join{color:#fff;background:#3B6FD8}
 .tzbtn{font-weight:600}
+.sysrow{display:flex;flex-direction:column;gap:3px;padding:12px 14px}
+.sysrow+.sysrow{border-top:1px solid var(--line)}
+.sysrow small{color:var(--muted);font-size:13px;line-height:1.35}
+.sysact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.sysok{color:#2E9E5B;font-weight:700}
+.sysnow{color:var(--muted);font-size:13px}
+.sysbtn{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;font-size:14px;background:var(--accent);color:#fff;cursor:pointer}
+.sysbtn.alt{background:var(--accent-soft);color:var(--accent)}
 .tzsel{width:auto;max-width:58%;min-width:0;text-overflow:ellipsis}
 .blk span{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
 .now{position:absolute;left:-1px;right:0;height:2px;background:var(--accent);z-index:3;pointer-events:none}
@@ -494,6 +502,7 @@ body.dragmode #view{touch-action:none}
       <label class="opt"><span>Feiertage (Deutschland)</span><input type="checkbox" class="switch" id="opt-hol"></label>
       <label class="opt"><span>Wetter anzeigen</span><input type="checkbox" class="switch" id="opt-wx"></label>
       <button class="opt-btn" data-act="wxset" id="opt-wxset" hidden></button>
+      <button class="opt-btn" data-act="sysdef" id="opt-sysdef" hidden>📅 Als Standard-Kalender festlegen</button>
       <button class="opt-btn" data-act="backup">⤓ Backup erstellen</button>
       <button class="opt-btn" data-act="restore">⤒ Backup einspielen</button>
       <button class="opt-btn" data-act="import">📥 Kalender importieren (.ics / .zip)</button>
@@ -857,6 +866,7 @@ function render(){
   document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===state.view));
   $("#period").innerHTML=periodTitle();
   $("#opt-hol").checked=state.holidays;
+  $("#opt-sysdef").hidden=!sysPlugin();
   $("#opt-wx").checked=!!state.wx.enabled;$("#opt-wxset").hidden=!state.wx.enabled;$("#opt-wxset").textContent="📍 Wetter für: "+(state.wx.gps?"aktuellen Standort":state.wx.place||"Ort festlegen");
   renderCals(); renderSubs(); subsEnsure(); renderMini(); renderDev(); devEnsureView(); taskEnsure(); renderNotif(); applySecs(); notifSchedule();
   const v=$("#view");
@@ -1635,6 +1645,113 @@ function parseConnectLink(t){
   }catch(e){return null;}
 }
 const scanPlugin=()=>isNative()&&isAndroid()?nativePlugin("TagwerkScan"):null;
+/* ---------- Aufrufe von Android und anderen Apps (Tagwerk als Kalender-App) ---------- */
+const sysPlugin=()=>isNative()&&isAndroid()?nativePlugin("TagwerkSystem"):null;
+async function handleAppLink(link){
+  let u;try{u=new URL(link);}catch(e){return;}
+  const host=(u.host||u.hostname||"").toLowerCase(),path=u.pathname.replace(/^\/+/,""),q=k=>u.searchParams.get(k)||"";
+  if(host==="caldav")return handleConnectLink(link);
+  document.body.classList.remove("drawer");
+  if(!modal.hidden)closeModal();
+  const calView=()=>state.lastCalView&&!["tasks","notes"].includes(state.lastCalView)?state.lastCalView:"day";
+  switch(host){
+    case "today":goDate(new Date(),calView());return;
+    case "day":{const t=+q("t");goDate(t?new Date(t):new Date(),"day");return;}
+    case "new":{
+      if(path==="task"){state.view="tasks";savePrefs();render();openTaskEditor(null,{});return;}
+      if(path==="note"){state.view="notes";savePrefs();render();openNoteEditor(null);return;}
+      if(["tasks","notes"].includes(state.view)){state.view=calView();render();}
+      const b=+q("begin"),en=+q("end"),ad=q("allDay")==="1";
+      if(!b&&!q("title")&&!q("loc")){openEditor(null,{date:ymd(state.selected)});return;}
+      let st,et;
+      if(ad){
+        /* ganztägig: Android übergibt Mitternacht UTC */
+        const u0=new Date(b||Date.now());st=new Date(u0.getUTCFullYear(),u0.getUTCMonth(),u0.getUTCDate());
+        if(en){const u1=new Date(en);et=addDays(new Date(u1.getUTCFullYear(),u1.getUTCMonth(),u1.getUTCDate()),-1);if(et<st)et=st;}else et=st;
+      }else{
+        if(b)st=new Date(b);else{const n=new Date();st=new Date(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours()+1);}
+        et=en&&en>+st?new Date(en):new Date(+st+3600e3);
+      }
+      const notes=[q("desc"),q("mail")?"Teilnehmer: "+q("mail"):""].filter(Boolean).join("\n\n");
+      const draft={title:q("title"),start:toLocal(st),end:toLocal(et),allDay:ad,location:q("loc"),notes};
+      const rr=(q("rrule").match(/FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)/i)||[])[1];
+      if(rr&&!/INTERVAL=(?!1\b)/i.test(q("rrule")))draft.repeat={DAILY:"daily",WEEKLY:"weekly",MONTHLY:"monthly",YEARLY:"yearly"}[rr.toUpperCase()];
+      goDate(st,null);openEditor(null,{draft});return;
+    }
+    case "event":return openDeviceEvent(q("id"),+q("begin"));
+    case "subscribe":{
+      let url=q("url");if(/^webcals?:/i.test(url))url=url.replace(/^webcals?:/i,"https:");
+      openSubEditor(null);const i=$("#sb-url",modal);if(i){i.value=url;i.dispatchEvent(new Event("input"));i.dispatchEvent(new Event("change"));}
+      return;
+    }
+    case "import":{
+      const P=sysPlugin();if(!P)return;
+      try{const r=await P.takeIcs();if(r&&r.text)openImport([{name:r.name||"kalender.ics",text:r.text}]);}catch(e){toast("Datei konnte nicht gelesen werden");}
+      return;
+    }
+  }
+}
+/* Termin aus dem Android-Kalender (Handy-Konten) per ID öffnen */
+async function openDeviceEvent(id,begin){
+  const S=SOURCES.dev;
+  if(begin)goDate(new Date(begin),"day");
+  if(!S||!id)return;
+  if(!S.P()){toast("Termin aus einem Handy-Konto – in Tagwerk erst unter „Handy-Kalender“ verbinden.");return;}
+  const pfx=S.instPfx+id+"|";
+  for(let i=0;i<25;i++){
+    const keys=[...S.st.byKey.keys()].filter(k=>k.startsWith(pfx));
+    if(keys.length){
+      const k=keys.find(k=>+k.slice(pfx.length)===begin)||keys.sort((a,b)=>Math.abs(+a.slice(pfx.length)-begin)-Math.abs(+b.slice(pfx.length)-begin))[0];
+      const inst=S.st.byKey.get(k);if(inst&&!begin)goDate(new Date(inst.startDate),"day");
+      openEditor(k,{});return;
+    }
+    await new Promise(r=>setTimeout(r,200));
+  }
+  toast("Termin nicht gefunden – ist sein Kalender in Tagwerk eingeblendet?");
+}
+/* ---------- Standard-Kalender in Android ---------- */
+const SYS_ROWS=[
+  ["main","Kalender-App des Systems","z. B. Tippen auf das Datum im Uhr-Widget"],
+  ["view","Kalender und Termine öffnen","Links aus Uhr, Widgets und anderen Apps"],
+  ["insert","Neue Termine aus anderen Apps","„Zum Kalender hinzufügen“ in Mail, Browser oder bei Tickets"]
+];
+async function openSystemSheet(){
+  const P=sysPlugin();if(!P){toast("Nur in der Android-App");return;}
+  openModal(`<div class="sheet" id="syssheet"><div class="sheet-head"><span></span><h3>Standard-Kalender</h3><button type="button" class="link strong" data-close>Fertig</button></div>
+    <p class="hint">Lege Tagwerk als Standard-Kalender fest. Dann öffnen Android, die Uhr, Widgets und andere Apps Termine direkt in Tagwerk – auch wenn Tagwerk nicht aus dem Play Store kommt.</p>
+    <div id="sys-body"><p class="hint">Prüfe…</p></div></div>`);
+  await sysRender();
+}
+async function sysRender(){
+  const P=sysPlugin(),box=$("#sys-body",modal);if(!P||!box)return;
+  let st;try{st=await P.status();}catch(e){box.innerHTML=`<div class="dev-err">${esc(errText(e))}</div>`;return;}
+  const rows=SYS_ROWS.map(([k,t,sub])=>{
+    const r=st[k]||{},s=r.state;
+    const right=s==="self"?`<span class="sysok">✓ Tagwerk</span>`
+      :s==="other"?`<span class="sysnow">Jetzt: ${esc(r.label||"andere App")}</span><button type="button" class="sysbtn alt" data-sys="other" data-pkg="${esc(r.pkg||"")}" data-k="${k}">Ändern</button>`
+      :s==="ask"?`<button type="button" class="sysbtn" data-sys="choose" data-k="${k}">Tagwerk festlegen</button>`
+      :`<span class="sysnow">nicht verfügbar</span>`;
+    return `<div class="sysrow"><b>${esc(t)}</b><small>${esc(sub)}</small><div class="sysact">${right}</div></div>`;
+  }).join("");
+  const allSelf=SYS_ROWS.every(([k])=>st[k]&&st[k].state==="self");
+  const other=SYS_ROWS.map(([k])=>st[k]).find(r=>r&&r.state==="other");
+  box.innerHTML=`<div class="group">${rows}</div>
+    ${allSelf?`<p class="hint">✓ Tagwerk ist dein Standard-Kalender.</p>`
+      :other?`<p class="hint"><b>So geht's:</b> Bei „${esc(other.label)}“ ist gerade eingestellt, dass Kalender-Aufrufe immer dort öffnen. Tippe auf „ändern“, dann in den App-Infos auf <b>„Standardmäßig öffnen“ → „Standardeinstellungen löschen“</b>. Zurück in Tagwerk tippst du auf „Tagwerk festlegen“ und wählst <b>Tagwerk → „Immer“</b>.</p>`
+      :`<p class="hint"><b>So geht's:</b> Tippe auf „Tagwerk festlegen“. Android fragt „Öffnen mit“ – wähle <b>Tagwerk</b> und <b>„Immer“</b>.</p>`}
+    <div class="group"><div class="sysrow"><b>Kurzbefehle</b><small>App-Symbol lange drücken: Neuer Termin, Neue Aufgabe, Neue Notiz, Heute</small></div>
+    <div class="sysrow"><b>Updates</b><small>${st.selfInstaller?"Tagwerk installiert seine Updates selbst"+(st.sdk>=31?" – ohne Rückfrage":""):`Installiert über ${esc(st.installerLabel||"Datei/Browser")}. Ab dem nächsten Update installiert Tagwerk sich selbst${st.sdk>=31?" – danach ohne Rückfrage":""}.`}</small></div></div>
+    <div class="choice"><button type="button" data-sys="defaults">Android-Einstellungen „Standard-Apps“</button></div>`;
+  box.querySelectorAll("[data-sys]").forEach(b=>b.onclick=async()=>{
+    try{
+      if(b.dataset.sys==="choose")await P.chooseDefault({kind:b.dataset.k});
+      else if(b.dataset.sys==="other")await P.openAppSettings({pkg:b.dataset.pkg});
+      else await P.openDefaultApps();
+    }catch(e){toast(errText(e));}
+  });
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("#syssheet",modal))setTimeout(sysRender,300);});
+
 async function handleConnectLink(link){
   const p=parseConnectLink(link);if(!p){toast("Unbekannter Verbindungs-Link");return;}
   document.body.classList.remove("drawer");
@@ -3686,8 +3803,8 @@ async function loadVersion(){
   updAuto();
 }
 /* ---------- Verbindungs-Links (tagwerk://…) ---------- */
-window.addEventListener("tagwerkLink",e=>{if(e&&e.link)handleConnectLink(e.link);});
-setTimeout(async()=>{const P=scanPlugin();if(!P||!P.pendingLink)return;try{const r=await P.pendingLink();if(r&&r.link)handleConnectLink(r.link);}catch(e){}},400);
+window.addEventListener("tagwerkLink",e=>{if(e&&e.link)handleAppLink(e.link);});
+setTimeout(async()=>{const P=scanPlugin();if(!P||!P.pendingLink)return;try{const r=await P.pendingLink();if(r&&r.link)handleAppLink(r.link);}catch(e){}},400);
 /* ---------- App-Update (Android, ohne Play Store) ---------- */
 const UPD_REPO="plange-dev/tagwerk";
 state.upd={avail:null,checking:false,err:null,pct:null,busy:false,canInstall:null,checked:+(lsGet("tagwerk:updcheck")||0)};
@@ -3732,7 +3849,7 @@ async function updInstall(){
   if(U.canInstall===false){updRefresh();return;}
   U.busy=true;U.pct=0;U.err=null;updRefresh();
   let L=null;try{L=await P.addListener("progress",e=>{U.pct=e&&e.pct>=0?e.pct:null;updRefresh();});}catch(e){}
-  try{await P.downloadAndInstall({url:U.avail.url,version:U.avail.version});U.pct=100;}
+  try{const r=await P.downloadAndInstall({url:U.avail.url,version:U.avail.version});U.pct=100;if(r&&r.session)toast("Update wird installiert – Tagwerk startet danach neu.");}
   catch(e){if(e&&e.code==="NOT_ALLOWED")U.canInstall=false;else{U.err=errText(e);toast("Update fehlgeschlagen: "+U.err);}}
   try{if(L&&L.remove)L.remove();}catch(e){}
   U.busy=false;updRefresh();
@@ -3933,7 +4050,7 @@ function planImport(P,onlyFuture,richSeries){
   for(const o of overrides){if(onlyFuture&&o.e<today){continue;}out.push(mk(o,o.s,o.e,{uid:o.uid+"@"+o.recurId}));}
   return {list:out,skippedPast,expanded,series:masters.filter(m=>m.rule).length};
 }
-function openImport(){
+function openImport(preFiles){
   const targets=[...state.cals.map(c=>({id:c.id,label:c.name+" (Tagwerk)"})),...allWritable().map(c=>({id:c.id,label:calOptionLabel(c)}))];
   openModal(`<form class="sheet" id="impform"><div class="sheet-head"><button type="button" class="link" data-close>Abbrechen</button><h3>Kalender importieren</h3><button class="link strong" type="submit" id="im-go" disabled>Importieren</button></div>
     <p class="hint">Wähle eine exportierte Kalenderdatei (<b>.ics</b>) oder die <b>.zip</b> aus Google Kalender.</p>
@@ -3966,20 +4083,25 @@ function openImport(){
         :`Es werden <b>${pl.list.length}</b> Termine angelegt${fut&&pl.skippedPast?`, ${pl.skippedPast} vergangene ausgelassen`:""}${pl.expanded?`. ${pl.expanded} Serie(n) mit besonderen Regeln werden als Einzeltermine angelegt (bis 2 Jahre im Voraus)`:""}.${S?"":" Schon importierte Termine werden übersprungen."}`}</p></div>`;
     $("#im-go",modal).disabled=!P.items.length;
   };
-  $("#im-file",modal).onchange=async e=>{
+  const loadFiles=async(getFiles)=>{
     const err=$("#im-err",modal);err.style.display="none";P=null;$("#im-go",modal).disabled=true;$("#im-opts",modal).style.display="none";
     try{
-      const files=[];
-      for(const f of e.target.files){
-        if(/\.zip$/i.test(f.name)||f.type==="application/zip")files.push(...await unzipIcs(await f.arrayBuffer()));
-        else files.push({name:f.name,text:await f.text()});
-      }
+      const files=await getFiles();
       if(!files.length)throw new Error("In der Auswahl ist keine .ics-Datei.");
       P=parseImport(files);
       if(!P.items.length)throw new Error("In der Datei wurden keine Termine gefunden.");
       $("#im-opts",modal).style.display="";summary();
     }catch(x){err.textContent=errText(x);err.style.display="";$("#im-sum",modal).innerHTML="";}
   };
+  $("#im-file",modal).onchange=e=>loadFiles(async()=>{
+    const files=[];
+    for(const f of e.target.files){
+      if(/\.zip$/i.test(f.name)||f.type==="application/zip")files.push(...await unzipIcs(await f.arrayBuffer()));
+      else files.push({name:f.name,text:await f.text()});
+    }
+    return files;
+  });
+  if(preFiles&&preFiles.length){$("#im-file",modal).closest(".group").style.display="none";$("#impform .hint",modal).textContent="Kalenderdatei „"+preFiles.map(f=>f.name).join(", ")+"“ aus einer anderen App:";loadFiles(async()=>preFiles);}
   $("#im-future",modal).onchange=summary;tgt.onchange=summary;
   $("#impform",modal).onsubmit=async e=>{
     e.preventDefault();if(!P)return;
@@ -4342,6 +4464,7 @@ document.addEventListener("click",e=>{
     case "tmklist":{el.disabled=true;DavCal.makeCalendar("Aufgaben",["VTODO"]).then(r=>{state.lastTaskList="dav:"+r.id;lsSet("tagwerk:prefs",Object.assign(lsGet("tagwerk:prefs")||{},{lastTaskList:state.lastTaskList}));toast("Aufgabenliste „Aufgaben“ angelegt");return davTasksLoad(true);}).catch(err=>{el.disabled=false;toast(errText(err));});break;}
     case "newallday":openEditor(null,{date:d,allDay:true});break;
     case "wxset":document.body.classList.remove("drawer");openWxSettings();break;
+    case "sysdef":document.body.classList.remove("drawer");openSystemSheet();break;
     case "slot":{const r=el.getBoundingClientRect();const mins=Math.max(0,Math.min(23*60+30,Math.floor((e.clientY-r.top)/H()*2)*30));state.selected=parseLocal(d);openEditor(null,{date:d,minutes:mins});break;}
     case "togglecal":{if(e.target.closest(".edit"))break;const c=state.cals.find(x=>x.id===el.dataset.id);if(c){c.visible=c.visible===false;saveSettings();}break;}
     case "editcal":e.stopPropagation();openCalEditor(el.dataset.id);break;

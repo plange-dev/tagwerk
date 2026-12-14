@@ -5,4 +5,8 @@
     <string name="package_name">de.plangedev.tagwerk</string>
     <string name="custom_url_scheme">de.plangedev.tagwerk</string>
     <string name="widget_description">Deine Termine von heute auf einen Blick</string>
+    <string name="sc_event">Neuer Termin</string>
+    <string name="sc_task">Neue Aufgabe</string>
+    <string name="sc_note">Neue Notiz</string>
+    <string name="sc_today">Heute</string>
 </resources>
