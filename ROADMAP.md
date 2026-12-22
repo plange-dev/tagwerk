@@ -45,10 +45,10 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 
 ---
 
-## 🔜 Etappe 4 – Ökosystem (Server) · als Nächstes
-- 📋 **Geteilte Kalender** – z. B. ein Familienkalender für alle Benutzer, auch nur lesend
-- 📋 **Raspberry-Pi-Image** – SD-Karte schreiben, einstecken, fertig
-- 📋 **Kontakte** – CardDAV, Adressen direkt für Termine und Navigation
+## 🧪 Etappe 4 – Ökosystem (Server) · in Nightly
+- 🧪 **Geteilte Kalender** – der Admin legt z. B. einen Familienkalender, eine Aufgabenliste oder ein Adressbuch für mehrere Benutzer an; je Benutzer „nur lesen“ oder „lesen und schreiben“ · Server nightly-0.4.4
+- 🧪 **Raspberry-Pi-Image** – `tagwerk-server-pi-….img.xz` mit dem Raspberry Pi Imager auf die SD-Karte schreiben, einstecken, fertig; Einrichtungscode steht in `TAGWERK-SERVER.txt` auf der Karte · Server nightly-0.4.4
+- 🧪 **Kontakte** – eigener Bereich in der App: Adressbücher per CardDAV ansehen, anlegen, bearbeiten; anrufen, Mail, Route, Termin mit Adresse · App nightly-1.0.47
 
 ## 📋 Etappe 5 – Zusammenarbeit & Extras
 - 📋 **Einladungen** – Personen einladen, Zu- und Absage per E-Mail
