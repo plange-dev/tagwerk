@@ -195,9 +195,30 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .areas button{display:flex;align-items:center;gap:6px;border:0;background:transparent;height:32px;padding:0 12px;border-radius:10px;color:var(--muted);font-weight:600;cursor:pointer;font:inherit;font-size:14px}
 .areas button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .areas button.on svg{color:var(--accent)}
-body[data-area="tasks"] .top .nav,body[data-area="tasks"] #seg,body[data-area="notes"] .top .nav,body[data-area="notes"] #seg,body[data-area="notes"] .quickwrap{display:none!important}
+body[data-area="tasks"] .top .nav,body[data-area="tasks"] #seg,body[data-area="notes"] .top .nav,body[data-area="notes"] #seg,body[data-area="notes"] .quickwrap,body[data-area="contacts"] .top .nav,body[data-area="contacts"] #seg,body[data-area="contacts"] .quickwrap{display:none!important}
 /* Notizen */
 .notes{padding:4px 20px 110px}
+.contacts{padding:4px 20px 110px;max-width:760px}
+.ctl{margin:14px 4px 4px;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.ctrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:8px 6px;color:var(--ink);font:inherit;cursor:pointer}
+.ctrow:hover{background:var(--accent-soft)}
+.ctrow span{display:flex;flex-direction:column;min-width:0}.ctrow b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctrow small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cav{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;color:#fff;background:var(--c)}
+.cav.big{width:76px;height:76px;font-size:28px;margin:4px auto 8px}
+.cthead{text-align:center;padding:22px 14px 10px}.cthead h2{margin:0;font-size:22px}.cthead p{margin:2px 0 0;color:var(--muted)}
+.ctacts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.ctacts a,.ctacts button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:70px;padding:9px 10px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font:inherit;font-size:12px;font-weight:600;border:0;text-decoration:none;cursor:pointer}
+.ctacts span{font-size:19px}
+.ctfield{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px}
+.ctfield+.ctfield{border-top:1px solid var(--line)}
+.ctfield small{display:block;color:var(--muted);font-size:12px}.ctfield a{color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+.ctlist .row input{min-width:0}.ctlist .ctx{border:0;background:none;color:#D9443F;font-size:18px;cursor:pointer;padding:0 4px}
+.ctlist select{max-width:92px}
+.cpick{border-top:1px solid var(--line);padding:8px 10px 10px}
+.cpick input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.cpick .ctrow{padding:6px 4px}.cpick .cav{width:32px;height:32px;font-size:13px}
+.cpick .more{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:6px}
 .nsync{font-size:13px;color:var(--muted)}
 .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
 .ncard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-height:108px;cursor:pointer;color:var(--ink);font:inherit}
@@ -535,6 +556,7 @@ body.dragmode #view{touch-action:none}
         <button data-act="area" data-a="cal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Kalender</span></button>
         <button data-act="area" data-a="tasks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.9-5.3"/></svg><span>Aufgaben</span></button>
         <button data-act="area" data-a="notes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4v13H6z"/><path d="M14.5 3.5V8H19M9 12.5h7M9 16h5"/></svg><span>Notizen</span></button>
+        <button data-act="area" data-a="contacts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.6 3.9-5.6 7.5-5.6s6.7 2 7.5 5.6"/></svg><span>Kontakte</span></button>
       </nav>
       <label class="search" id="searchbox"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--muted);flex:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="search" placeholder="Suchen" autocomplete="off"><button type="button" data-act="clearsearch" aria-label="Suche leeren">✕</button></label>
     </div>
@@ -694,7 +716,7 @@ const SWATCHES=["#E0703A","#D9443F","#E3A72F","#8BAA3A","#2FA27A","#2A9DB5","#3B
 const today0=()=>startOfDay(new Date());
 const prefs=lsGet("tagwerk:prefs")||{};
 const state={
-  view:["year","month","week","day","list","tasks","notes"].includes(prefs.view)?prefs.view:"month",
+  view:["year","month","week","day","list","tasks","notes","contacts"].includes(prefs.view)?prefs.view:"month",
   cursor:today0(), selected:today0(), mini:new Date(today0().getFullYear(),today0().getMonth(),1),
   events:new Map(), cals:DEFAULT_CALS.map(c=>({...c})), holidays:true, search:"", lastCal:prefs.lastCal||null
 };
@@ -870,7 +892,8 @@ function render(){
   $("#opt-wx").checked=!!state.wx.enabled;$("#opt-wxset").hidden=!state.wx.enabled;$("#opt-wxset").textContent="📍 Wetter für: "+(state.wx.gps?"aktuellen Standort":state.wx.place||"Ort festlegen");
   renderCals(); renderSubs(); subsEnsure(); renderMini(); renderDev(); devEnsureView(); taskEnsure(); renderNotif(); applySecs(); notifSchedule();
   const v=$("#view");
-  if(state.search.trim()&&state.view!=="notes")v.innerHTML=renderSearch();
+  if(state.search.trim()&&state.view!=="notes"&&state.view!=="contacts")v.innerHTML=renderSearch();
+  else if(state.view==="contacts"){v.innerHTML=renderContacts();ctEnsure();}
   else if(state.view==="month")v.innerHTML=renderMonth();
   else if(state.view==="year")v.innerHTML=renderYear();
   else if(state.view==="week")v.innerHTML=renderTimeGrid(Array.from({length:7},(_,i)=>addDays(startOfWeek(state.cursor),i)));
@@ -879,7 +902,7 @@ function render(){
   else if(state.view==="notes"){v.innerHTML=renderNotes();if(state.notesSync.enabled&&!state.noteSyncing&&Date.now()-(state.notesSync.last||0)>120e3&&Date.now()-(state.notesSync.tried||0)>60e3){state.notesSync.tried=Date.now();setTimeout(notesSync,50);}}
   else v.innerHTML=renderList();
   document.body.classList.toggle("tasksview",state.view==="tasks"&&!state.search.trim());
-  const area=state.view==="tasks"?"tasks":state.view==="notes"?"notes":"cal";
+  const area=["tasks","notes","contacts"].includes(state.view)?state.view:"cal";
   if(area==="cal")state.lastCalView=state.view;
   document.body.dataset.area=area;
   document.querySelectorAll("#areas button").forEach(b=>b.classList.toggle("on",b.dataset.a===area));
@@ -896,6 +919,7 @@ function periodTitle(){
   if(state.view==="year")return `${c.getFullYear()} <small>Jahresübersicht</small>`;
   if(state.view==="tasks"){const n=openTasks().length;return `Aufgaben <small>${n?n+" offen":"alles erledigt"}</small>`;}
   if(state.view==="notes"){const n=state.notes.size;return `Notizen <small>${n?n+(n===1?" Notiz":" Notizen"):""}</small>`;}
+  if(state.view==="contacts"){const n=CT().items.length;return `Kontakte <small>${n?n+(n===1?" Kontakt":" Kontakte"):""}</small>`;}
   return `Ab ${c.getDate()}. ${MONTHS[c.getMonth()]} <small>${c.getFullYear()}</small>`;
 }
 function renderCals(){
@@ -1051,7 +1075,7 @@ function renderSearch(){
 function syncMini(){state.mini=new Date(state.cursor.getFullYear(),state.cursor.getMonth(),1);}
 function nav(dir){
   const c=state.cursor;
-  if(state.view==="tasks"||state.view==="notes")return;
+  if(["tasks","notes","contacts"].includes(state.view))return;
   if(state.view==="year"){state.cursor=new Date(c.getFullYear()+dir,c.getMonth(),1);if(state.cursor.getFullYear()===today0().getFullYear())state.cursor=today0();syncMini();render();return;}
   if(state.view==="month"){state.cursor=new Date(c.getFullYear(),c.getMonth()+dir,1);if(state.cursor.getMonth()===today0().getMonth()&&state.cursor.getFullYear()===today0().getFullYear())state.cursor=today0();state.selected=new Date(state.cursor);}
   else if(state.view==="week"){state.cursor=addDays(c,7*dir);state.selected=state.cursor;}
@@ -1132,7 +1156,7 @@ function openEditor(id,opts={}){
       <div class="row" id="r-until"><span>Endet am</span><input type="date" id="f-until"></div>
       <div id="r-remind"><div class="row"><span>Erinnerungen</span><span class="rsum" id="f-rsum"></span></div><div class="rsel" id="f-remind"></div><p class="hint" id="f-travelinfo" style="display:none;margin:0 14px 12px"></p></div>
     </div>
-    <div class="group"><div class="locrow"><input id="f-loc" placeholder="Ort oder Adresse – z. B. Hauptstraße 5, 10115 Berlin" maxlength="200" autocomplete="street-address">${canPickContact()?`<button type="button" class="locpick" id="f-contact" title="Adresse aus Kontakten" aria-label="Adresse aus Kontakten einfügen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></button>`:""}</div><div class="navrow" id="f-nav"></div><p class="hint" id="f-wx" style="display:none;margin:0 14px 10px"></p><textarea id="f-notes" placeholder="Notizen" rows="3" maxlength="5000"></textarea></div>
+    <div class="group"><div class="locrow"><input id="f-loc" placeholder="Ort oder Adresse – z. B. Hauptstraße 5, 10115 Berlin" maxlength="200" autocomplete="street-address">${canPickContact()||ctWithAddress().length?`<button type="button" class="locpick" id="f-contact" title="Adresse aus Kontakten" aria-label="Adresse aus Kontakten einfügen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></button>`:""}</div><div class="cpick" id="f-cpick" hidden></div><div class="navrow" id="f-nav"></div><p class="hint" id="f-wx" style="display:none;margin:0 14px 10px"></p><textarea id="f-notes" placeholder="Notizen" rows="3" maxlength="5000"></textarea></div>
     ${lockSeries?`<p class="hint">Serie aus ${isNative()?"deinem Handy-Kalender":"Google Kalender"}: Titel, Ort und Notizen gelten für die ganze Serie. Datum und Wiederholung änderst du ${isNative()?"in der Kalender-App deines Kontos":"direkt in Google Kalender"}.</p>`:old&&rep!=="none"?`<p class="hint">Änderungen gelten für die ganze Serie.</p>`:""}
     ${old&&old.device?`<p class="hint">${old.src.mark()}Wird mit „${esc(calOf(old.cal).name)}“ synchronisiert.${old.src.key==="dev"&&isNative()&&!state.notif.devToo?" Die Erinnerung zeigt die Kalender-App des Kontos an (z. B. Google Kalender).":""}</p>`:""}
     ${old?`<button type="button" class="danger" id="f-del">Termin löschen</button>`:""}
@@ -1215,7 +1239,31 @@ function openEditor(id,opts={}){
   navSync();f("f-loc").addEventListener("input",()=>{navSync();travelInfo();});f("f-notes").addEventListener("input",navSync);
   ["f-sd","f-st"].forEach(k=>f(k).addEventListener("change",wxSync));
   const cb=modal.querySelector("#f-contact");
+  const useAddr=(name,address)=>{
+    if(!address){toast(name?`${name} hat keine Adresse gespeichert`:"Keine Adresse gefunden");return;}
+    const L=f("f-loc");L.value=address.slice(0,200);L.dispatchEvent(new Event("input",{bubbles:true}));
+    toast(name?`Adresse von ${name} übernommen`:"Adresse übernommen");
+  };
+  const phonePick=async()=>{
+    try{const r=await pickContactAddress();if(r)useAddr(r.name,r.address);}catch(e){toast("Kontakte nicht verfügbar: "+(e&&e.message||e));}
+  };
+  const cpick=f("f-cpick");
+  const cpPaint=q=>{
+    q=(q||"").toLowerCase();
+    const rows=[];
+    for(const c of ctWithAddress())for(const a of c.adrs){const t=adrText(a);if(t&&(!q||(c.fn+" "+t).toLowerCase().includes(q)))rows.push({c,a,t});}
+    $("#f-cplist",modal).innerHTML=rows.slice(0,40).map((r,i)=>`<button type="button" class="ctrow" data-cp="${i}"><i class="cav" style="--c:${ctColor(r.c)}">${esc(ctInitials(r.c))}</i><span><b>${esc(r.c.fn)}${r.c.adrs.length>1?` <small style="display:inline">· ${esc(typeLabel("adr",r.a.type))}</small>`:""}</b><small>${esc(r.t)}</small></span></button>`).join("")||`<p class="hint" style="margin:6px 4px">Kein Kontakt mit Adresse gefunden.</p>`;
+    $("#f-cplist",modal).querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.cp];cpick.hidden=true;useAddr(r.c.fn,r.t);});
+  };
   if(cb)cb.onclick=async()=>{
+    if(ctWithAddress().length){
+      if(!cpick.hidden){cpick.hidden=true;return;}
+      cpick.innerHTML=`<input id="f-cpq" placeholder="Kontakt suchen" autocomplete="off"><div id="f-cplist"></div>${canPickContact()?`<button type="button" class="more" id="f-cpphone">Aus den Kontakten des Handys …</button>`:""}`;
+      cpick.hidden=false;cpPaint("");
+      $("#f-cpq",modal).oninput=e=>cpPaint(e.target.value);
+      const ph=$("#f-cpphone",modal);if(ph)ph.onclick=()=>{cpick.hidden=true;phonePick();};
+      return;
+    }
     try{
       const r=await pickContactAddress();
       if(!r)return;
@@ -1653,14 +1701,14 @@ async function handleAppLink(link){
   if(host==="caldav")return handleConnectLink(link);
   document.body.classList.remove("drawer");
   if(!modal.hidden)closeModal();
-  const calView=()=>state.lastCalView&&!["tasks","notes"].includes(state.lastCalView)?state.lastCalView:"day";
+  const calView=()=>state.lastCalView&&!["tasks","notes","contacts"].includes(state.lastCalView)?state.lastCalView:"day";
   switch(host){
     case "today":goDate(new Date(),calView());return;
     case "day":{const t=+q("t");goDate(t?new Date(t):new Date(),"day");return;}
     case "new":{
       if(path==="task"){state.view="tasks";savePrefs();render();openTaskEditor(null,{});return;}
       if(path==="note"){state.view="notes";savePrefs();render();openNoteEditor(null);return;}
-      if(["tasks","notes"].includes(state.view)){state.view=calView();render();}
+      if(["tasks","notes","contacts"].includes(state.view)){state.view=calView();render();}
       const b=+q("begin"),en=+q("end"),ad=q("allDay")==="1";
       if(!b&&!q("title")&&!q("loc")){openEditor(null,{date:ymd(state.selected)});return;}
       let st,et;
@@ -2293,15 +2341,51 @@ const DavCal=(()=>{
     if(r.status!==207)throw Object.assign(new Error("HTTP "+r.status),{status:r.status});
     return {doc:xml(r.text),url:r.url};
   }
-  async function listBirthdays(){
-    const pf=p=>`<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" xmlns:card="${CARD}"><d:prop>${p}</d:prop></d:propfind>`;
+  const cardPf=p=>`<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" xmlns:card="${CARD}"><d:prop>${p}</d:prop></d:propfind>`;
+  async function abHome(){
     let principal=cred.principal;
-    if(!principal){const {doc,url}=await davXml("PROPFIND",cred.home,0,pf("<d:current-user-principal/>"));const h=one(one(doc,NS.d,"current-user-principal"),NS.d,"href");if(!h)throw new Error("Kein Benutzerkonto gefunden.");principal=abs(h.textContent.trim(),url);}
-    const {doc:d1,url:u1}=await davXml("PROPFIND",principal,0,pf("<card:addressbook-home-set/>"));
+    if(!principal){const {doc,url}=await davXml("PROPFIND",cred.home,0,cardPf("<d:current-user-principal/>"));const h=one(one(doc,NS.d,"current-user-principal"),NS.d,"href");if(!h)throw new Error("Kein Benutzerkonto gefunden.");principal=abs(h.textContent.trim(),url);}
+    const {doc:d1,url:u1}=await davXml("PROPFIND",principal,0,cardPf("<card:addressbook-home-set/>"));
     const hh=one(one(d1,CARD,"addressbook-home-set"),NS.d,"href");
-    if(!hh)return [];
-    const home=abs(hh.textContent.trim(),u1);
-    const {doc:d2,url:u2}=await davXml("PROPFIND",home,1,pf("<d:resourcetype/>"));
+    return hh?abs(hh.textContent.trim(),u1):null;
+  }
+  /* Adressbücher des Kontos: [{href,name,writable}] */
+  async function listAddressbooks(){
+    const home=await abHome();if(!home)return [];
+    const {doc,url}=await davXml("PROPFIND",home,1,cardPf("<d:resourcetype/><d:displayname/><d:current-user-privilege-set/>"));
+    return kids(doc,NS.d,"response").filter(r=>one(r,CARD,"addressbook")).map(r=>{
+      const ps=one(r,NS.d,"current-user-privilege-set");
+      const privs=ps?kids(ps,NS.d,"privilege").map(p=>p.firstElementChild&&p.firstElementChild.localName):null;
+      const href=abs(txt(r,NS.d,"href"),url);
+      return {href,name:txt(r,NS.d,"displayname")||decodeURIComponent(href.replace(/\/$/,"").split("/").pop()),writable:!privs||privs.some(x=>["all","write","write-content","bind"].includes(x))};
+    });
+  }
+  /* Alle Kontakte eines Adressbuchs: [{href,etag,vcf}] */
+  async function listContacts(book){
+    const body=`<?xml version="1.0" encoding="utf-8"?><card:addressbook-query xmlns:d="DAV:" xmlns:card="${CARD}"><d:prop><d:getetag/><card:address-data/></d:prop></card:addressbook-query>`;
+    const {doc,url}=await davXml("REPORT",book,1,body);
+    return kids(doc,NS.d,"response").map(r=>({href:abs(txt(r,NS.d,"href"),url),etag:txt(r,NS.d,"getetag"),vcf:txt(r,CARD,"address-data")})).filter(x=>x.vcf);
+  }
+  async function putContact(href,vcf,etag,isNew){
+    const h={"Content-Type":"text/vcard; charset=utf-8"};if(etag)h["If-Match"]=etag;else if(isNew)h["If-None-Match"]="*";
+    const r=await http("PUT",href,{headers:h,body:vcf});
+    if(r.status===401)throw authErr();
+    if(r.status===403)throw new Error("Dieses Adressbuch ist schreibgeschützt.");
+    if(r.status===412)throw new Error("Der Kontakt wurde inzwischen woanders geändert – bitte aktualisieren.");
+    if(r.status>=300)throw new Error("Kontakt speichern: HTTP "+r.status);
+    try{const {doc}=await davXml("PROPFIND",href,0,cardPf("<d:getetag/>"));return txt(doc,NS.d,"getetag")||"";}catch(e){return "";}
+  }
+  async function deleteContact(href,etag){
+    const h={};if(etag)h["If-Match"]=etag;
+    const r=await http("DELETE",href,{headers:h});
+    if(r.status===401)throw authErr();
+    if(r.status===403)throw new Error("Dieses Adressbuch ist schreibgeschützt.");
+    if(r.status>=300&&r.status!==404)throw new Error("Kontakt löschen: HTTP "+r.status);
+  }
+  async function listBirthdays(){
+    const home=await abHome();
+    if(!home)return [];
+    const {doc:d2,url:u2}=await davXml("PROPFIND",home,1,cardPf("<d:resourcetype/>"));
     const books=kids(d2,NS.d,"response").filter(r=>one(r,CARD,"addressbook")).map(r=>abs(txt(r,NS.d,"href"),u2));
     const out=[];
     for(const b of books){
@@ -2346,7 +2430,7 @@ const DavCal=(()=>{
     catch(e){return null;}
   }
   return {
-    tagwerkInfo,
+    tagwerkInfo,listAddressbooks,listContacts,putContact,deleteContact,
     webdavList,webdavMkcol,webdavGet,webdavPut,webdavDelete,webdavMove,
     listBirthdays,
     listTasks,saveTask,deleteTask,makeCalendar,updateCalendar,deleteCalendar,
@@ -3545,6 +3629,195 @@ function travelCached(dest){
 }
 if(isNative()&&state.travel.gps)setTimeout(getPos,2000);
 
+/* ---------- Kontakte (CardDAV) ---------- */
+function CT(){return state.contacts||(state.contacts=Object.assign({books:[],items:[],last:0,error:"",acct:""},lsGet("tagwerk:contacts")||{}));}
+function ctStore(){const C=CT();lsSet("tagwerk:contacts",{books:C.books,items:C.items,last:C.last,acct:C.acct});}
+const vUnesc=v=>String(v||"").replace(/\\n/gi,"\n").replace(/\\([,;:\\])/g,"$1");
+const vEsc=v=>String(v||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/([,;])/g,"\\$1");
+const vSplit=v=>{const o=[];let cur="";for(let i=0;i<v.length;i++){const ch=v[i];if(ch==="\\"&&i+1<v.length){cur+=ch+v[++i];continue;}if(ch===";"){o.push(cur);cur="";continue;}cur+=ch;}o.push(cur);return o.map(vUnesc);};
+const CT_TYPES={tel:[["cell","Mobil"],["home","Privat"],["work","Arbeit"],["other","Sonstige"]],email:[["home","Privat"],["work","Arbeit"],["other","Sonstige"]],adr:[["home","Privat"],["work","Arbeit"],["other","Sonstige"]]};
+function vType(params,kind){
+  const t=params.filter(p=>/^type=/i.test(p)).map(p=>p.slice(5).toLowerCase()).join(",")+","+params.filter(p=>!p.includes("=")).join(",").toLowerCase();
+  if(kind==="tel"&&/cell|mobile|iphone/.test(t))return "cell";
+  if(/work/.test(t))return "work";if(/home/.test(t))return "home";
+  return kind==="tel"&&/voice/.test(t)&&!/fax/.test(t)?"home":"other";
+}
+const _vcCache=new Map();
+function parseVcf(text){
+  if(_vcCache.has(text))return _vcCache.get(text);
+  const c={fn:"",n:["","","","",""],org:"",tels:[],emails:[],adrs:[],bday:"",note:"",uid:""};
+  for(const line of String(text).replace(/\r?\n[ \t]/g,"").split(/\r?\n/)){
+    const m=line.match(/^(?:[\w-]+\.)?([\w-]+)((?:;[^:]*)?):(.*)$/);if(!m)continue;
+    const name=m[1].toUpperCase(),params=m[2]?m[2].slice(1).split(";"):[],v=m[3];
+    if(name==="FN")c.fn=vUnesc(v);
+    else if(name==="N")c.n=Object.assign(["","","","",""],vSplit(v));
+    else if(name==="ORG")c.org=vSplit(v).filter(Boolean).join(", ");
+    else if(name==="TEL")c.tels.push({type:vType(params,"tel"),value:vUnesc(v).replace(/^tel:/i,"")});
+    else if(name==="EMAIL")c.emails.push({type:vType(params,"email"),value:vUnesc(v)});
+    else if(name==="ADR"){const a=vSplit(v);c.adrs.push({type:vType(params,"adr"),street:[a[1],a[2]].filter(Boolean).join(", "),city:a[3]||"",region:a[4]||"",zip:a[5]||"",country:a[6]||""});}
+    else if(name==="BDAY"){const b=vUnesc(v).trim();let mm=b.match(/^(\d{4})-?(\d{2})-?(\d{2})/);if(mm)c.bday=`${mm[1]}-${mm[2]}-${mm[3]}`;else if((mm=b.match(/^--(\d{2})-?(\d{2})/)))c.bday=`--${mm[1]}-${mm[2]}`;}
+    else if(name==="NOTE")c.note=vUnesc(v);
+    else if(name==="UID")c.uid=vUnesc(v);
+  }
+  if(!c.fn)c.fn=[c.n[3],c.n[1],c.n[2],c.n[0],c.n[4]].filter(Boolean).join(" ").trim()||c.org||(c.emails[0]||{}).value||(c.tels[0]||{}).value||"Ohne Namen";
+  if(_vcCache.size>3000)_vcCache.clear();
+  _vcCache.set(text,c);return c;
+}
+const MANAGED=new Set(["BEGIN","END","VERSION","PRODID","FN","N","ORG","TEL","EMAIL","ADR","BDAY","NOTE","REV","UID"]);
+function vFold(line){const out=[];let cur="",len=0;for(const ch of line){const b=new TextEncoder().encode(ch).length;if(len+b>74&&cur){out.push(cur);cur=" ";len=1;}cur+=ch;len+=b;}out.push(cur);return out.join("\r\n");}
+function buildVcf(c,raw){
+  const keep=[];
+  if(raw)for(const line of String(raw).replace(/\r?\n[ \t]/g,"").split(/\r?\n/)){const m=line.match(/^(?:[\w-]+\.)?([\w-]+)[;:]/);if(m&&!MANAGED.has(m[1].toUpperCase()))keep.push(line);}
+  const T=t=>t==="cell"?"CELL":t==="home"?"HOME":t==="work"?"WORK":"OTHER";
+  const fn=[c.n[1],c.n[0]].filter(Boolean).join(" ").trim()||c.org||"Ohne Namen";
+  const L=["BEGIN:VCARD","VERSION:3.0","PRODID:-//Tagwerk//Kontakte//DE","UID:"+vEsc(c.uid||uid()),"FN:"+vEsc(fn),"N:"+[c.n[0],c.n[1],c.n[2]||"",c.n[3]||"",c.n[4]||""].map(vEsc).join(";")];
+  if(c.org)L.push("ORG:"+vEsc(c.org));
+  c.tels.filter(t=>t.value.trim()).forEach(t=>L.push(`TEL;TYPE=${T(t.type)}${t.type==="cell"?",VOICE":""}:${vEsc(t.value.trim())}`));
+  c.emails.filter(t=>t.value.trim()).forEach(t=>L.push(`EMAIL;TYPE=INTERNET,${T(t.type)}:${vEsc(t.value.trim())}`));
+  c.adrs.filter(a=>a.street||a.city||a.zip).forEach(a=>L.push(`ADR;TYPE=${T(a.type)}:;;${[a.street,a.city,a.region||"",a.zip,a.country].map(x=>vEsc((x||"").trim())).join(";")}`));
+  if(c.bday)L.push("BDAY:"+c.bday);
+  if(c.note&&c.note.trim())L.push("NOTE:"+vEsc(c.note.trim()));
+  L.push("REV:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""));
+  return [...L,...keep,"END:VCARD"].map(vFold).join("\r\n")+"\r\n";
+}
+const adrText=a=>fmtAddr({street:a.street,postcode:a.zip,city:a.city,country:a.country});
+const ctInitials=c=>{const p=(c.n[1]&&c.n[0])?[c.n[1],c.n[0]]:c.fn.split(/\s+/);return ((p[0]||"")[0]||"?").toUpperCase()+((p.length>1?(p[p.length-1]||"")[0]:"")||"").toUpperCase();};
+const CT_COLORS=["#D4552C","#E0A030","#2FA27A","#1F7AA8","#7B52C7","#C2335F","#5A6B7B","#8A6A4A"];
+const ctColor=c=>{let h=0;for(const ch of c.fn)h=(h*31+ch.charCodeAt(0))>>>0;return CT_COLORS[h%CT_COLORS.length];};
+const ctSortKey=c=>(c.n[0]||c.fn).toLocaleLowerCase("de");
+function ctAll(){return CT().items.map(x=>Object.assign({},parseVcf(x.vcf),{href:x.href,etag:x.etag,book:x.book}));}
+function ctBook(href){return CT().books.find(b=>b.href===href);}
+let ctBusy=false;
+function ctEnsure(){
+  const C=CT(),cr=DavCal.creds&&DavCal.creds();
+  if(!cr||ctBusy)return;
+  const acct=cr.base+"|"+cr.user;
+  if(C.acct!==acct||Date.now()-(C.last||0)>3*60e3)if(Date.now()-(C.tried||0)>60e3){C.tried=Date.now();setTimeout(()=>ctSync(false),30);}
+}
+async function ctSync(manual){
+  const C=CT(),cr=DavCal.creds&&DavCal.creds();
+  if(!cr){if(manual)toast("Zuerst ein CalDAV-Konto verbinden (Tagwerk Server oder Nextcloud).");return;}
+  if(ctBusy)return;ctBusy=true;C.error="";if(state.view==="contacts")render();
+  try{
+    const books=await DavCal.listAddressbooks();
+    const items=[];
+    for(const b of books){for(const x of await DavCal.listContacts(b.href))items.push({href:x.href,etag:x.etag,book:b.href,vcf:x.vcf});}
+    C.books=books;C.items=items;C.last=Date.now();C.acct=cr.base+"|"+cr.user;ctStore();
+    if(manual)toast(`${items.length} Kontakte aktualisiert`);
+  }catch(e){C.error=errText(e);if(manual)toast("Kontakte: "+C.error);}
+  finally{ctBusy=false;if(state.view==="contacts"&&modal.hidden)render();}
+}
+function renderContacts(){
+  const C=CT(),cr=DavCal.creds&&DavCal.creds();
+  const q=state.search.trim().toLowerCase();
+  let list=ctAll();
+  if(q)list=list.filter(c=>[c.fn,c.org,c.note,...c.tels.map(t=>t.value),...c.emails.map(t=>t.value),...c.adrs.map(adrText)].join(" ").toLowerCase().includes(q));
+  list.sort((a,b)=>ctSortKey(a).localeCompare(ctSortKey(b),"de"));
+  const status=!cr?"Kein CalDAV-Konto":ctBusy?"🌐 Lade Kontakte…":C.error?`<span style="color:#D9443F">⚠️ ${esc(C.error)}</span>`:`🌐 ${C.books.length===1?esc(C.books[0].name):C.books.length+" Adressbücher"}${C.last?" · "+hm(new Date(C.last)):""}`;
+  let h=`<div class="contacts"><div class="ttabs"><div class="nsync">${status}${cr?` <button class="link" data-act="csync">Aktualisieren</button>`:""}</div></div>`;
+  if(!cr)return h+`<div class="empty" style="padding:30px 4px">Kontakte liegen im Adressbuch deines Kontos.<br>Verbinde in der Seitenleiste ein <b>CalDAV-Konto</b> – Tagwerk Server oder Nextcloud –, dann erscheinen deine Kontakte hier und lassen sich bearbeiten.</div></div>`;
+  if(!list.length)return h+(q?`<div class="empty">Kein Kontakt passt zu „${esc(state.search)}“.</div>`:ctBusy?"":`<div class="empty" style="padding:30px 4px">${C.books.length?"Noch keine Kontakte.<br>Tippe auf „+“, um einen anzulegen.":"In diesem Konto gibt es kein Adressbuch."}</div>`)+`</div>`;
+  let last="";
+  for(const c of list){
+    const L=(ctSortKey(c)[0]||"#").toUpperCase(),letter=/[A-ZÄÖÜ]/.test(L)?L.replace("Ä","A").replace("Ö","O").replace("Ü","U"):"#";
+    if(letter!==last){h+=`<h4 class="ctl">${letter}</h4>`;last=letter;}
+    const sub=[c.org,(c.tels[0]||{}).value,!c.org&&!c.tels.length?(c.emails[0]||{}).value:""].filter(Boolean).join(" · ");
+    h+=`<button class="ctrow" data-act="copen" data-id="${esc(c.href)}"><i class="cav" style="--c:${ctColor(c)}">${esc(ctInitials(c))}</i><span><b>${esc(c.fn)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></button>`;
+  }
+  return h+`</div>`;
+}
+const typeLabel=(kind,t)=>(CT_TYPES[kind].find(x=>x[0]===t)||[0,"Sonstige"])[1];
+function bdayText(b){
+  if(!b)return "";const m=b.match(/^(\d{4}|-)-?(\d{2})-(\d{2})$/);if(!m)return b;
+  const d=+m[3],mo=+m[2];let t=`${d}. ${MONTHS[mo-1]}`;
+  if(m[1]!=="-"){t+=" "+m[1];const now=new Date();let age=now.getFullYear()-(+m[1]);if(now.getMonth()+1<mo||(now.getMonth()+1===mo&&now.getDate()<d))age--;if(age>=0&&age<130)t+=` · ${age} Jahre`;}
+  return t;
+}
+function openContact(href){
+  const c=ctAll().find(x=>x.href===href);if(!c)return;
+  const bk=ctBook(c.book),ro=bk&&!bk.writable;
+  const tel=c.tels[0],mail=c.emails[0],adr=c.adrs[0];
+  const field=(label,val,link)=>`<div class="ctfield"><div><small>${esc(label)}</small>${link?`<a href="${esc(link)}" data-act="nav">${esc(val)}</a>`:esc(val)}</div></div>`;
+  openModal(`<div class="sheet"><div class="sheet-head"><button type="button" class="link" data-close>Fertig</button><h3></h3>${ro?"<span></span>":`<button type="button" class="link strong" id="ct-edit">Bearbeiten</button>`}</div>
+    <div class="cthead"><i class="cav big" style="--c:${ctColor(c)}">${esc(ctInitials(c))}</i><h2>${esc(c.fn)}</h2>${c.org&&c.org!==c.fn?`<p>${esc(c.org)}</p>`:""}${bk&&CT().books.length>1?`<p style="font-size:12px">${esc(bk.name)}${ro?" · nur lesen":""}</p>`:ro?`<p style="font-size:12px">nur lesen</p>`:""}</div>
+    <div class="ctacts">${tel?`<a href="tel:${esc(tel.value.replace(/[^\d+*#]/g,""))}" data-act="nav"><span>📞</span>Anrufen</a><a href="sms:${esc(tel.value.replace(/[^\d+]/g,""))}" data-act="nav"><span>💬</span>Nachricht</a>`:""}${mail?`<a href="mailto:${esc(mail.value)}" data-act="nav"><span>✉️</span>E-Mail</a>`:""}${adr?`<a href="${esc(mapsUrl(adrText(adr)))}" target="_blank" rel="noopener" data-act="nav"><span>🧭</span>Route</a>`:""}<button type="button" id="ct-event"><span>📅</span>Termin</button></div>
+    ${c.tels.length?`<div class="group">${c.tels.map(t=>field(typeLabel("tel",t.type),t.value,"tel:"+t.value.replace(/[^\d+*#]/g,""))).join("")}</div>`:""}
+    ${c.emails.length?`<div class="group">${c.emails.map(t=>field(typeLabel("email",t.type),t.value,"mailto:"+t.value)).join("")}</div>`:""}
+    ${c.adrs.map(a=>`<div class="group"><div class="ctfield"><div><small>Adresse · ${esc(typeLabel("adr",a.type))}</small>${esc(adrText(a))}</div></div><div style="padding:0 14px 12px">${navBtn(adrText(a))}</div></div>`).join("")}
+    ${c.bday?`<div class="group">${field("Geburtstag",bdayText(c.bday))}</div>`:""}
+    ${c.note?`<div class="group"><div class="ctfield"><div><small>Notiz</small><span style="white-space:pre-wrap">${esc(c.note)}</span></div></div></div>`:""}
+  </div>`);
+  const ed=$("#ct-edit",modal);if(ed)ed.onclick=()=>openContactEditor(href);
+  $("#ct-event",modal).onclick=()=>{
+    closeModal();
+    if(["tasks","notes","contacts"].includes(state.view)){state.view=state.lastCalView&&!["tasks","notes","contacts"].includes(state.lastCalView)?state.lastCalView:"day";render();}
+    const n=new Date(),st=new Date(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours()+1);
+    openEditor(null,{draft:{title:c.fn,start:toLocal(st),end:toLocal(new Date(+st+3600e3)),allDay:false,location:adr?adrText(adr):"",notes:[tel?"📞 "+tel.value:"",mail?"✉️ "+mail.value:""].filter(Boolean).join("\n")}});
+  };
+}
+function openContactEditor(href){
+  const C=CT();
+  const old=href?ctAll().find(x=>x.href===href):null;if(href&&!old)return;
+  const books=C.books.filter(b=>b.writable);
+  if(!old&&!books.length){toast(DavCal.creds&&DavCal.creds()?"Kein beschreibbares Adressbuch im Konto.":"Zuerst ein CalDAV-Konto verbinden (Tagwerk Server oder Nextcloud).");return;}
+  const c=old?JSON.parse(JSON.stringify(old)):{fn:"",n:["","","","",""],org:"",tels:[{type:"cell",value:""}],emails:[{type:"home",value:""}],adrs:[],bday:"",note:"",uid:""};
+  if(old&&!c.n[0]&&!c.n[1]){const p=c.fn.split(/\s+/);c.n[0]=p.length>1?p.pop():"";c.n[1]=p.join(" ");}
+  const raw=old?(C.items.find(x=>x.href===href)||{}).vcf:"";
+  const opts=(kind,sel)=>CT_TYPES[kind].map(([k,l])=>`<option value="${k}" ${k===sel?"selected":""}>${l}</option>`).join("");
+  const lists=()=>`
+    <div class="group ctlist" id="ct-tels">${c.tels.map((t,i)=>`<div class="row"><select data-k="tels" data-i="${i}" data-f="type">${opts("tel",t.type)}</select><input type="tel" data-k="tels" data-i="${i}" data-f="value" value="${esc(t.value)}" placeholder="Telefon"><button type="button" class="ctx" data-del="tels" data-i="${i}" aria-label="Entfernen">×</button></div>`).join("")}<button type="button" class="opt-btn" data-add="tels">+ Telefon</button></div>
+    <div class="group ctlist" id="ct-mails">${c.emails.map((t,i)=>`<div class="row"><select data-k="emails" data-i="${i}" data-f="type">${opts("email",t.type)}</select><input type="email" data-k="emails" data-i="${i}" data-f="value" value="${esc(t.value)}" placeholder="E-Mail" autocapitalize="none"><button type="button" class="ctx" data-del="emails" data-i="${i}" aria-label="Entfernen">×</button></div>`).join("")}<button type="button" class="opt-btn" data-add="emails">+ E-Mail</button></div>
+    ${c.adrs.map((a,i)=>`<div class="group ctlist"><div class="row"><select data-k="adrs" data-i="${i}" data-f="type">${opts("adr",a.type)}</select><input data-k="adrs" data-i="${i}" data-f="street" value="${esc(a.street)}" placeholder="Straße und Hausnummer"><button type="button" class="ctx" data-del="adrs" data-i="${i}" aria-label="Entfernen">×</button></div>
+      <div class="row"><input data-k="adrs" data-i="${i}" data-f="zip" value="${esc(a.zip)}" placeholder="PLZ" style="max-width:90px" inputmode="numeric"><input data-k="adrs" data-i="${i}" data-f="city" value="${esc(a.city)}" placeholder="Ort"></div>
+      <div class="row"><input data-k="adrs" data-i="${i}" data-f="country" value="${esc(a.country)}" placeholder="Land (optional)"></div></div>`).join("")}
+    <div class="group ctlist"><button type="button" class="opt-btn" data-add="adrs">+ Adresse</button></div>`;
+  openModal(`<form class="sheet" id="ctform"><div class="sheet-head"><button type="button" class="link" data-close>Abbrechen</button><h3>${old?"Kontakt bearbeiten":"Neuer Kontakt"}</h3><button class="link strong" type="submit">Sichern</button></div>
+    <div class="group"><label class="row"><span>Vorname</span><input id="ct-given" value="${esc(c.n[1])}" autocomplete="off"></label>
+    <label class="row"><span>Nachname</span><input id="ct-family" value="${esc(c.n[0])}" autocomplete="off"></label>
+    <label class="row"><span>Firma</span><input id="ct-org" value="${esc(c.org)}" autocomplete="off"></label></div>
+    <div id="ct-lists">${lists()}</div>
+    <div class="group"><label class="row"><span>Geburtstag</span><input type="date" id="ct-bday" value="${/^\d{4}-/.test(c.bday)?esc(c.bday):""}"></label></div>
+    <div class="group"><textarea id="ct-note" placeholder="Notiz" rows="3" style="width:100%;border:0;background:none;padding:12px 14px;font:inherit;color:var(--ink);resize:vertical">${esc(c.note)}</textarea></div>
+    ${!old&&books.length>1?`<div class="group"><label class="row"><span>Adressbuch</span><select id="ct-book">${books.map(b=>`<option value="${esc(b.href)}">${esc(b.name)}</option>`).join("")}</select></label></div>`:""}
+    ${old?`<div class="choice"><button type="button" id="ct-del" style="color:#D9443F">Kontakt löschen</button></div>`:""}
+    <p class="hint" id="ct-err" style="color:#D9443F;display:none"></p></form>`);
+  const box=$("#ct-lists",modal);
+  const repaint=()=>{box.innerHTML=lists();};
+  box.addEventListener("input",e=>{const t=e.target;if(t.dataset.k)c[t.dataset.k][+t.dataset.i][t.dataset.f]=t.value;});
+  box.addEventListener("change",e=>{const t=e.target;if(t.dataset.k)c[t.dataset.k][+t.dataset.i][t.dataset.f]=t.value;});
+  box.addEventListener("click",e=>{
+    const a=e.target.closest("[data-add]"),d=e.target.closest("[data-del]");
+    if(a){const k=a.dataset.add;c[k].push(k==="tels"?{type:"cell",value:""}:k==="emails"?{type:"home",value:""}:{type:"home",street:"",zip:"",city:"",region:"",country:""});repaint();const ins=box.querySelectorAll(`[data-k="${k}"][data-f="${k==="adrs"?"street":"value"}"]`);ins.length&&ins[ins.length-1].focus();}
+    if(d){c[d.dataset.del].splice(+d.dataset.i,1);repaint();}
+  });
+  const err=m=>{const el=$("#ct-err",modal);el.textContent=m;el.style.display="";};
+  $("#ctform",modal).onsubmit=async ev=>{
+    ev.preventDefault();
+    c.n[1]=$("#ct-given",modal).value.trim();c.n[0]=$("#ct-family",modal).value.trim();c.org=$("#ct-org",modal).value.trim();
+    c.bday=$("#ct-bday",modal).value||(old&&/^--/.test(old.bday)?old.bday:"");c.note=$("#ct-note",modal).value;
+    if(!c.n[0]&&!c.n[1]&&!c.org){err("Bitte einen Namen oder eine Firma eingeben.");return;}
+    const book=old?old.book:($("#ct-book",modal)||{}).value||books[0].href;
+    const target=old?old.href:book.replace(/\/?$/,"/")+encodeURIComponent(c.uid=c.uid||uid())+".vcf";
+    const vcf=buildVcf(c,raw);
+    const btn=$("#ctform button[type=submit]",modal);btn.disabled=true;btn.textContent="Speichere…";
+    try{
+      const etag=await DavCal.putContact(target,vcf,old?old.etag:"",!old);
+      const it={href:target,etag,book,vcf};const i=C.items.findIndex(x=>x.href===target);
+      if(i>=0)C.items[i]=it;else C.items.push(it);ctStore();
+      closeModal();render();toast(old?"Kontakt gespeichert":"Kontakt angelegt");
+      openContact(target);
+    }catch(e){btn.disabled=false;btn.textContent="Sichern";err(errText(e));}
+  };
+  const del=$("#ct-del",modal);
+  if(del)del.onclick=async()=>{
+    if(del.dataset.sure!=="1"){del.dataset.sure="1";del.textContent=`„${old.fn}“ wirklich löschen?`;return;}
+    try{await DavCal.deleteContact(old.href,old.etag);C.items=C.items.filter(x=>x.href!==old.href);ctStore();closeModal();render();toast("Kontakt gelöscht");}
+    catch(e){err(errText(e));}
+  };
+}
+/* Adresse aus Tagwerk-Kontakten (CardDAV) im Termin übernehmen */
+function ctWithAddress(){return ctAll().filter(c=>c.adrs.some(a=>a.street||a.city)).sort((a,b)=>ctSortKey(a).localeCompare(ctSortKey(b),"de"));}
+
 /* ---------- Wetter (Open-Meteo, ohne Konto) ---------- */
 state.wx=Object.assign({enabled:false,gps:false,place:"",ll:null},lsGet("tagwerk:wx")||{});
 function wxSave(){const W=state.wx;lsSet("tagwerk:wx",{enabled:W.enabled,gps:W.gps,place:W.place,ll:W.ll});}
@@ -4449,14 +4722,16 @@ document.addEventListener("click",e=>{
     case "newsub":document.body.classList.remove("drawer");openSubEditor(null);break;
     case "togglebday":state.bdays.visible=state.bdays.visible===false;bdaySave();render();break;
     case "bdayset":e.stopPropagation();document.body.classList.remove("drawer");openBdaySettings();break;
-    case "new":if(state.view==="notes"){openNoteEditor(null);break;}if(state.view==="tasks"&&!state.search){openTaskEditor(null,{});break;}openEditor(null,{date:d||ymd(state.selected)});break;
+    case "new":if(state.view==="notes"){openNoteEditor(null);break;}if(state.view==="contacts"){openContactEditor(null);break;}if(state.view==="tasks"&&!state.search){openTaskEditor(null,{});break;}openEditor(null,{date:d||ymd(state.selected)});break;
     case "tnew":e.stopPropagation();openTaskEditor(null,{date:d||""});break;
     case "topen":e.stopPropagation();openTaskEditor(el.dataset.id);break;
     case "tdone":e.stopPropagation();taskToggle(el.dataset.id);break;
     case "yd":goDate(parseLocal(el.dataset.date),"day");break;
     case "ym":{const x=parseLocal(el.dataset.date);goDate(sameDay(new Date(x.getFullYear(),x.getMonth(),1),new Date(today0().getFullYear(),today0().getMonth(),1))?today0():x,"month");break;}
-    case "area":{const a=el.dataset.a;state.view=a==="tasks"?"tasks":a==="notes"?"notes":(state.lastCalView&&!["tasks","notes"].includes(state.lastCalView)?state.lastCalView:"month");savePrefs();render();document.getElementById("view").scrollTop=0;break;}
+    case "area":{const a=el.dataset.a;state.view=["tasks","notes","contacts"].includes(a)?a:(state.lastCalView&&!["tasks","notes","contacts"].includes(state.lastCalView)?state.lastCalView:"month");savePrefs();render();document.getElementById("view").scrollTop=0;break;}
     case "nnew":openNoteEditor(null);break;
+    case "copen":openContact(el.dataset.id);break;
+    case "csync":ctSync(true);break;
     case "nopen":openNoteEditor(el.dataset.id);break;
     case "notesync":openNotesSync();break;
     case "ttab":state.taskTab=el.dataset.tab;render();break;
