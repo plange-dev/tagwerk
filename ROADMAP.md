@@ -35,6 +35,9 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 - ✅ **Als Standard-Kalender festlegen** – Optionen → „Als Standard-Kalender festlegen“ zeigt, welche App gerade Standard ist, und führt durch das Umstellen
 - ✅ **Kurzbefehle am App-Symbol** – Neuer Termin, Neue Aufgabe, Neue Notiz, Heute
 - ✅ **Updates wie aus dem Store** – Tagwerk installiert seine Updates selbst, ab Android 12 ohne Rückfrage
+- ✅ **Geteilte Kalender** – der Admin legt z. B. einen Familienkalender, eine Aufgabenliste oder ein Adressbuch für mehrere Benutzer an; je Benutzer „nur lesen“ oder „lesen und schreiben“ · Server v0.4.2
+- ✅ **Raspberry-Pi-Image** – `tagwerk-server-pi-….img.xz` mit dem Raspberry Pi Imager auf die SD-Karte schreiben, einstecken, fertig; Einrichtungscode steht in `TAGWERK-SERVER.txt` auf der Karte · Server v0.4.2
+- ✅ **Kontakte** – eigener Bereich in der App: Adressbücher per CardDAV ansehen, anlegen, bearbeiten; anrufen, Mail, Route, Termin mit Adresse · Release 1.0.36
 
 ### Tagwerk Server
 - ✅ Kalender, Aufgaben und Kontakte selbst hosten (CalDAV/CardDAV)
@@ -45,12 +48,7 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 
 ---
 
-## 🧪 Etappe 4 – Ökosystem (Server) · in Nightly
-- 🧪 **Geteilte Kalender** – der Admin legt z. B. einen Familienkalender, eine Aufgabenliste oder ein Adressbuch für mehrere Benutzer an; je Benutzer „nur lesen“ oder „lesen und schreiben“ · Server nightly-0.4.4
-- 🧪 **Raspberry-Pi-Image** – `tagwerk-server-pi-….img.xz` mit dem Raspberry Pi Imager auf die SD-Karte schreiben, einstecken, fertig; Einrichtungscode steht in `TAGWERK-SERVER.txt` auf der Karte · Server nightly-0.4.4
-- 🧪 **Kontakte** – eigener Bereich in der App: Adressbücher per CardDAV ansehen, anlegen, bearbeiten; anrufen, Mail, Route, Termin mit Adresse · App nightly-1.0.47
-
-## 📋 Etappe 5 – Zusammenarbeit & Extras
+## 🔜 Etappe 5 – Zusammenarbeit & Extras · als Nächstes
 - 📋 **Einladungen** – Personen einladen, Zu- und Absage per E-Mail
 - 📋 **Freie Zeit finden** – Vorschlag, wann alle Beteiligten Zeit haben
 - 📋 **Auswertung** – Zeit pro Kalender, z. B. Arbeit oder Sport
