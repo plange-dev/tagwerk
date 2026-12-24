@@ -38,6 +38,7 @@ Feste Termine gibt es nicht; die Reihenfolge der Etappen ist die geplante Reihen
 - ✅ **Geteilte Kalender** – der Admin legt z. B. einen Familienkalender, eine Aufgabenliste oder ein Adressbuch für mehrere Benutzer an; je Benutzer „nur lesen“ oder „lesen und schreiben“ · Server v0.4.2
 - ✅ **Raspberry-Pi-Image** – `tagwerk-server-pi-….img.xz` mit dem Raspberry Pi Imager auf die SD-Karte schreiben, einstecken, fertig; Einrichtungscode steht in `TAGWERK-SERVER.txt` auf der Karte · Server v0.4.2
 - ✅ **Kontakte** – eigener Bereich in der App: Adressbücher per CardDAV ansehen, anlegen, bearbeiten; anrufen, Mail, Route, Termin mit Adresse · Release 1.0.36
+- 🧪 **Kontakte importieren** – aus einer Datei (vCard/.vcf, CSV von Google oder Outlook), von den Konten auf dem Handy (z. B. Google) oder aus einem Online-Konto per CardDAV (iCloud, Nextcloud, mailbox.org, Posteo, GMX, WEB.DE); Doppelte werden erkannt · in Nightly
 
 ### Tagwerk Server
 - ✅ Kalender, Aufgaben und Kontakte selbst hosten (CalDAV/CardDAV)

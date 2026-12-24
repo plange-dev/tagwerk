@@ -218,6 +218,9 @@ body[data-area="tasks"] .top .nav,body[data-area="tasks"] #seg,body[data-area="n
 .cpick{border-top:1px solid var(--line);padding:8px 10px 10px}
 .cpick input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
 .cpick .ctrow{padding:6px 4px}.cpick .cav{width:32px;height:32px;font-size:13px}
+#ciform .ctrow small{white-space:normal}
+#ciform .choice .primary{background:var(--accent);color:#fff;font-weight:700}
+#ciform .choice .primary:disabled{opacity:.5}
 .cpick .more{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:6px}
 .nsync{font-size:13px;color:var(--muted)}
 .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
@@ -2335,8 +2338,8 @@ const DavCal=(()=>{
   }
   /* --- Geburtstage aus CardDAV-Adressbüchern --- */
   const CARD="urn:ietf:params:xml:ns:carddav";
-  async function davXml(method,url,depth,body){
-    const r=await http(method,url,{headers:{"Depth":String(depth),"Content-Type":"application/xml; charset=utf-8"},body});
+  async function davXml(method,url,depth,body,c=cred){
+    const r=await http(method,url,{headers:{"Depth":String(depth),"Content-Type":"application/xml; charset=utf-8"},body},c);
     if(r.status===401)throw authErr();
     if(r.status!==207)throw Object.assign(new Error("HTTP "+r.status),{status:r.status});
     return {doc:xml(r.text),url:r.url};
@@ -2365,6 +2368,35 @@ const DavCal=(()=>{
     const body=`<?xml version="1.0" encoding="utf-8"?><card:addressbook-query xmlns:d="DAV:" xmlns:card="${CARD}"><d:prop><d:getetag/><card:address-data/></d:prop></card:addressbook-query>`;
     const {doc,url}=await davXml("REPORT",book,1,body);
     return kids(doc,NS.d,"response").map(r=>({href:abs(txt(r,NS.d,"href"),url),etag:txt(r,NS.d,"getetag"),vcf:txt(r,CARD,"address-data")})).filter(x=>x.vcf);
+  }
+  /* Kontakte aus einem anderen Konto lesen (nur für den Import – ändert das verbundene Konto nicht) */
+  async function remoteContacts(base,user,pass,onStep){
+    if(!/^https?:\/\//i.test(base))base="https://"+base;
+    const c={base:base.replace(/\/+$/,""),user,pass};
+    const u=new URL(c.base);
+    const cands=[];if(u.pathname&&u.pathname!=="/")cands.push(c.base+"/");
+    cands.push(u.origin+"/.well-known/carddav",u.origin+"/remote.php/dav/",u.origin+"/",u.origin+"/dav/",u.origin+"/carddav/");
+    let principal=null,last=null;
+    for(const url of cands){
+      try{const {doc,url:fin}=await davXml("PROPFIND",url,0,cardPf("<d:current-user-principal/>"),c);const h=one(one(doc,NS.d,"current-user-principal"),NS.d,"href");if(h){principal=abs(h.textContent.trim(),fin);break;}}
+      catch(e){if(e.needAuth)throw e;last=e;}
+    }
+    if(!principal)throw new Error(last&&/nicht erreichbar/.test(last.message)?last.message:"Unter dieser Adresse wurde kein CardDAV-Dienst (Adressbuch) gefunden.");
+    const {doc:d1,url:u1}=await davXml("PROPFIND",principal,0,cardPf("<card:addressbook-home-set/>"),c);
+    const hh=one(one(d1,CARD,"addressbook-home-set"),NS.d,"href");
+    if(!hh)throw new Error("Dieses Konto hat kein Adressbuch.");
+    const {doc:d2,url:u2}=await davXml("PROPFIND",abs(hh.textContent.trim(),u1),1,cardPf("<d:resourcetype/><d:displayname/>"),c);
+    const books=kids(d2,NS.d,"response").filter(r=>one(r,CARD,"addressbook")).map(r=>({href:abs(txt(r,NS.d,"href"),u2),name:txt(r,NS.d,"displayname")}));
+    const out=[];
+    for(const b of books){
+      onStep&&onStep(b.name||"Adressbuch");
+      const body=`<?xml version="1.0" encoding="utf-8"?><card:addressbook-query xmlns:d="DAV:" xmlns:card="${CARD}"><d:prop><card:address-data/></d:prop></card:addressbook-query>`;
+      let list=[];
+      try{const {doc}=await davXml("REPORT",b.href,1,body,c);list=kids(doc,NS.d,"response").map(r=>txt(r,CARD,"address-data")).filter(Boolean);}
+      catch(e){if(e.needAuth)throw e;}
+      out.push({name:b.name||decodeURIComponent(b.href.replace(/\/$/,"").split("/").pop()),vcards:list});
+    }
+    return out;
   }
   async function putContact(href,vcf,etag,isNew){
     const h={"Content-Type":"text/vcard; charset=utf-8"};if(etag)h["If-Match"]=etag;else if(isNew)h["If-None-Match"]="*";
@@ -2430,7 +2462,7 @@ const DavCal=(()=>{
     catch(e){return null;}
   }
   return {
-    tagwerkInfo,listAddressbooks,listContacts,putContact,deleteContact,
+    tagwerkInfo,listAddressbooks,listContacts,putContact,deleteContact,remoteContacts,
     webdavList,webdavMkcol,webdavGet,webdavPut,webdavDelete,webdavMove,
     listBirthdays,
     listTasks,saveTask,deleteTask,makeCalendar,updateCalendar,deleteCalendar,
@@ -3714,9 +3746,9 @@ function renderContacts(){
   if(q)list=list.filter(c=>[c.fn,c.org,c.note,...c.tels.map(t=>t.value),...c.emails.map(t=>t.value),...c.adrs.map(adrText)].join(" ").toLowerCase().includes(q));
   list.sort((a,b)=>ctSortKey(a).localeCompare(ctSortKey(b),"de"));
   const status=!cr?"Kein CalDAV-Konto":ctBusy?"🌐 Lade Kontakte…":C.error?`<span style="color:#D9443F">⚠️ ${esc(C.error)}</span>`:`🌐 ${C.books.length===1?esc(C.books[0].name):C.books.length+" Adressbücher"}${C.last?" · "+hm(new Date(C.last)):""}`;
-  let h=`<div class="contacts"><div class="ttabs"><div class="nsync">${status}${cr?` <button class="link" data-act="csync">Aktualisieren</button>`:""}</div></div>`;
+  let h=`<div class="contacts"><div class="ttabs"><div class="nsync">${status}${cr?` <button class="link" data-act="csync">Aktualisieren</button> · <button class="link" data-act="cimport">Importieren</button>`:""}</div></div>`;
   if(!cr)return h+`<div class="empty" style="padding:30px 4px">Kontakte liegen im Adressbuch deines Kontos.<br>Verbinde in der Seitenleiste ein <b>CalDAV-Konto</b> – Tagwerk Server oder Nextcloud –, dann erscheinen deine Kontakte hier und lassen sich bearbeiten.</div></div>`;
-  if(!list.length)return h+(q?`<div class="empty">Kein Kontakt passt zu „${esc(state.search)}“.</div>`:ctBusy?"":`<div class="empty" style="padding:30px 4px">${C.books.length?"Noch keine Kontakte.<br>Tippe auf „+“, um einen anzulegen.":"In diesem Konto gibt es kein Adressbuch."}</div>`)+`</div>`;
+  if(!list.length)return h+(q?`<div class="empty">Kein Kontakt passt zu „${esc(state.search)}“.</div>`:ctBusy?"":`<div class="empty" style="padding:30px 4px">${C.books.length?"Noch keine Kontakte.<br>Tippe auf „+“, um einen anzulegen, oder <button class=\"link\" data-act=\"cimport\">importiere</button> sie aus einer Datei oder einem anderen Konto.":"In diesem Konto gibt es kein Adressbuch."}</div>`)+`</div>`;
   let last="";
   for(const c of list){
     const L=(ctSortKey(c)[0]||"#").toUpperCase(),letter=/[A-ZÄÖÜ]/.test(L)?L.replace("Ä","A").replace("Ö","O").replace("Ü","U"):"#";
@@ -3816,6 +3848,193 @@ function openContactEditor(href){
   };
 }
 /* Adresse aus Tagwerk-Kontakten (CardDAV) im Termin übernehmen */
+/* ---------- Kontakte importieren: Datei (.vcf/.csv), Handy-Konten, Online-Konto (CardDAV) ---------- */
+function qpDecode(v,charset){
+  const bytes=[];v=v.replace(/=\r?\n/g,"");
+  for(let i=0;i<v.length;i++){if(v[i]==="="&&/^[0-9A-F]{2}$/i.test(v.substr(i+1,2))){bytes.push(parseInt(v.substr(i+1,2),16));i+=2;}else{const e=new TextEncoder().encode(v[i]);bytes.push(...e);}}
+  try{return new TextDecoder(/8859|latin|1252/i.test(charset||"")?"windows-1252":"utf-8").decode(new Uint8Array(bytes));}catch(e){return v;}
+}
+/* vCard 2.1/3.0/4.0 → einheitliche Zeilen (Quoted-Printable dekodiert, TYPE=… statt nackter Parameter) */
+function normVcard(t){
+  /* logische Zeilen: Quoted-Printable-Fortsetzungen („=“ am Ende) und gefaltete Zeilen zusammenfügen */
+  const raw=String(t).split(/\r?\n/),lines=[];
+  for(let i=0;i<raw.length;i++){
+    let line=raw[i];
+    if(/;ENCODING=QUOTED-PRINTABLE/i.test(line.split(":")[0]))while(/=$/.test(line)&&i+1<raw.length)line=line.slice(0,-1)+raw[++i].replace(/^[ \t]/,"");
+    else while(i+1<raw.length&&/^[ \t]/.test(raw[i+1]))line+=raw[++i].slice(1);
+    lines.push(line);
+  }
+  const out=[];
+  for(let i=0;i<lines.length;i++){
+    let line=lines[i];
+    const k=line.indexOf(":");if(k<0)continue;
+    let head=line.slice(0,k),val=line.slice(k+1);
+    const parts=head.split(";"),name=parts.shift();
+    const qp=parts.some(p=>/^ENCODING=QUOTED-PRINTABLE$/i.test(p)),cs=(parts.find(p=>/^CHARSET=/i.test(p))||"").slice(8);
+    if(qp)val=qpDecode(val,cs);
+    const types=[],rest=[];
+    for(const p of parts){if(/^(ENCODING=QUOTED-PRINTABLE|CHARSET=.*)$/i.test(p))continue;if(/^ENCODING=BASE64$/i.test(p)){rest.push("ENCODING=b");continue;}if(!p.includes("="))types.push(p);else if(/^TYPE=/i.test(p))types.push(p.slice(5));else rest.push(p);}
+    if(qp&&/^(N|ADR|ORG)$/i.test(name.replace(/^[\w-]+\./,"")))val=val.split(";").map(x=>x.replace(/,/g,"\\,")).join(";");
+    else if(qp)val=val.replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+    out.push(name+(types.length?";TYPE="+types.join(","):"")+(rest.length?";"+rest.join(";"):"")+":"+val);
+  }
+  return out.join("\r\n");
+}
+function splitVcards(text){
+  const m=String(text).replace(/^\uFEFF/,"").match(/BEGIN:VCARD[\s\S]*?END:VCARD/gi)||[];
+  return m.map(v=>{const n=normVcard(v),c=parseVcf(n);if(!c.uid)c.uid=uid();return buildVcf(c,n);});
+}
+/* CSV von Google, Outlook (deutsch/englisch) und anderen → vCards */
+function parseCsv(text){
+  text=String(text).replace(/^\uFEFF/,"");
+  const first=text.split(/\r?\n/)[0]||"";const d=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":(first.includes("\t")&&!first.includes(",")?"\t":",");
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;continue;}
+    if(ch==='"')q=true;else if(ch===d){row.push(f);f="";}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f="";}else f+=ch;}
+  if(f||row.length){row.push(f);rows.push(row);}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+function csvToVcards(text){
+  const rows=parseCsv(text);if(rows.length<2)return [];
+  const H=rows[0].map(h=>h.trim().toLowerCase());
+  const col=(...res)=>{for(const re of res){const i=H.findIndex(h=>re.test(h));if(i>=0)return i;}return -1;};
+  const all=re=>H.map((h,i)=>re.test(h)?i:-1).filter(i=>i>=0);
+  const iGiven=col(/^(first name|given name|vorname)$/),iFam=col(/^(last name|family name|surname|nachname)$/),iName=col(/^(name|display name|anzeigename|full name)$/);
+  const iOrg=col(/^(organization 1 - name|organization name|company|firma|organisation|unternehmen)$/),iNote=col(/^(notes|note|notizen|notiz)$/),iBday=col(/^(birthday|geburtstag)$/);
+  const tels=[...all(/^phone \d+ - value$/).map(i=>({i,t:null,lbl:H.indexOf(H[i].replace("value","type"))})),
+    ...[[/^(mobile phone|mobiltelefon|handy)$/,"cell"],[/^(home phone|telefon privat|telefon \(privat\))$/,"home"],[/^(business phone|telefon geschäftlich|telefon \(geschäftlich\))$/,"work"],[/^(other phone|weiteres telefon|telefon)$/,"other"]].flatMap(([re,t])=>all(re).map(i=>({i,t})))];
+  const mails=[...all(/^e-mail \d+ - value$/).map(i=>({i,lbl:H.indexOf(H[i].replace("value","type"))})),...[[/^(e-mail address|e-mail-adresse|email|e-mail)$/,"home"],[/^(e-mail 2 address|e-mail 2: adresse|e-mail-adresse 2)$/,"other"]].flatMap(([re,t])=>all(re).map(i=>({i,t})))];
+  const adrDefs=[];
+  for(const n of [1,2,3]){const st=col(new RegExp(`^address ${n} - street$`));if(st>=0)adrDefs.push({street:st,city:col(new RegExp(`^address ${n} - city$`)),zip:col(new RegExp(`^address ${n} - postal code$`)),country:col(new RegExp(`^address ${n} - country$`)),lbl:col(new RegExp(`^address ${n} - type$`))});}
+  for(const [t,en,de] of [["home","home","privat"],["work","business","geschäftlich"]]){const st=col(new RegExp(`^${en} street$`),new RegExp(`^straße ${de}$`));if(st>=0)adrDefs.push({t,street:st,city:col(new RegExp(`^${en} city$`),new RegExp(`^ort ${de}$`)),zip:col(new RegExp(`^${en} postal code$`),new RegExp(`^postleitzahl ${de}$`)),country:col(new RegExp(`^${en} country(/region)?$`),new RegExp(`^land/region ${de}$`,"i"),new RegExp(`^land ${de}$`))});}
+  const typ=v=>/mobil|cell/i.test(v)?"cell":/work|arbeit|geschäft|business/i.test(v)?"work":/home|privat/i.test(v)?"home":"other";
+  const out=[];
+  for(const r of rows.slice(1)){
+    const g=i=>i>=0?(r[i]||"").trim():"";
+    const c={fn:"",n:[g(iFam),g(iGiven),"","",""],org:g(iOrg),tels:[],emails:[],adrs:[],bday:"",note:g(iNote),uid:uid()};
+    if(!c.n[0]&&!c.n[1]&&g(iName)){const p=g(iName).split(/\s+/);c.n[0]=p.length>1?p.pop():"";c.n[1]=p.join(" ");}
+    for(const x of tels)for(const v of g(x.i).split(/\s*:::\s*/))if(v)c.tels.push({type:x.t||typ(x.lbl>=0?g(x.lbl):""),value:v});
+    for(const x of mails)for(const v of g(x.i).split(/\s*:::\s*/))if(v&&v.includes("@"))c.emails.push({type:x.t||typ(x.lbl>=0?g(x.lbl):""),value:v});
+    for(const a of adrDefs){const st=g(a.street),ci=g(a.city),z=g(a.zip);if(st||ci||z)c.adrs.push({type:a.t||typ(a.lbl>=0?g(a.lbl):""),street:st.replace(/\s*\n\s*/g,", "),city:ci,region:"",zip:z,country:g(a.country)});}
+    const b=g(iBday);let m;
+    if((m=b.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))c.bday=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+    else if((m=b.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/)))c.bday=`${m[3]}-${pad(+m[2])}-${pad(+m[1])}`;
+    else if((m=b.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/)))c.bday=`${m[3]}-${pad(+m[1])}-${pad(+m[2])}`;
+    else if((m=b.match(/^--(\d{2})-(\d{2})/)))c.bday=`--${m[1]}-${m[2]}`;
+    if(!c.n[0]&&!c.n[1]&&!c.org&&!c.tels.length&&!c.emails.length)continue;
+    out.push(buildVcf(c,""));
+  }
+  return out;
+}
+const ctKey=c=>{const n=(c.fn||"").toLowerCase().replace(/\s+/g," ").trim();const t=((c.tels[0]||{}).value||"").replace(/\D/g,"").slice(-8);const e=((c.emails[0]||{}).value||"").toLowerCase();return n+"|"+(t||e);};
+const CT_PROVIDERS=[
+  ["","Andere (CardDAV-Adresse)",""],
+  ["https://contacts.icloud.com","iCloud (Apple)","Bei Apple ein App-spezifisches Passwort anlegen (account.apple.com → Anmelden und Sicherheit)."],
+  ["https://dav.mailbox.org","mailbox.org",""],
+  ["https://posteo.de:8843","Posteo",""],
+  ["https://carddav.gmx.net","GMX",""],
+  ["https://carddav.web.de","WEB.DE",""],
+  ["nextcloud","Nextcloud","Adresse deiner Nextcloud, z. B. https://cloud.example.de – am besten mit einem App-Passwort (Einstellungen → Sicherheit)."]
+];
+function openContactImport(){
+  const C=CT(),cr=DavCal.creds&&DavCal.creds();
+  if(!cr){toast("Zuerst ein CalDAV-Konto verbinden – dorthin werden die Kontakte importiert.");return;}
+  const books=C.books.filter(b=>b.writable);
+  if(!books.length){toast(C.books.length?"Kein beschreibbares Adressbuch im Konto.":"Bitte zuerst die Kontakte aktualisieren.");ctSync(true);return;}
+  const phone=isNative()&&isAndroid()&&nativePlugin("TagwerkContacts");
+  openModal(`<div class="sheet" id="ciform"><div class="sheet-head"><button type="button" class="link" data-close>Abbrechen</button><h3>Kontakte importieren</h3><span></span></div>
+    <div id="ci-step">
+    <p class="hint">Woher sollen die Kontakte kommen? Sie werden in dein Adressbuch bei ${esc(cr.account||cr.user)} kopiert.</p>
+    <div class="group"><label class="ctrow" style="cursor:pointer"><i class="cav" style="--c:#1F7AA8">📄</i><span><b>Datei</b><small>vCard (.vcf) oder CSV – z. B. Export aus Google Kontakte, Outlook, iCloud oder vom Handy</small></span><input type="file" id="ci-file" accept=".vcf,.vcard,.csv,text/vcard,text/x-vcard,text/csv,text/comma-separated-values" multiple hidden></label></div>
+    ${phone?`<div class="group"><button type="button" class="ctrow" id="ci-phone"><i class="cav" style="--c:#2FA27A">📱</i><span><b>Konten auf dem Handy</b><small>z. B. dein Google-Konto, Samsung oder SIM – alles, was die Telefon-App zeigt</small></span></button></div>`:""}
+    <div class="group"><button type="button" class="ctrow" id="ci-online"><i class="cav" style="--c:#7B52C7">🌐</i><span><b>Online-Konto (CardDAV)</b><small>iCloud, Nextcloud, mailbox.org, Posteo, GMX, WEB.DE …</small></span></button></div>
+    <p class="hint"><b>Google:</b> ${phone?"am einfachsten über „Konten auf dem Handy“. Oder":""} auf contacts.google.com → „Exportieren“ → „vCard“ und die Datei hier wählen.</p>
+    </div><p class="hint" id="ci-err" style="color:#D9443F;display:none"></p></div>`);
+  const err=m=>{const e=$("#ci-err",modal);e.textContent=m;e.style.display=m?"":"none";};
+  const step=$("#ci-step",modal);
+  $("#ci-file",modal).onchange=async e=>{
+    err("");const groups=[];
+    try{
+      for(const f of e.target.files){
+        const t=await f.text();
+        const list=/\.csv$/i.test(f.name)||(/^[^\n]*[,;\t]/.test(t)&&!/BEGIN:VCARD/i.test(t))?csvToVcards(t):splitVcards(t);
+        groups.push({name:f.name,vcards:list});
+      }
+      if(!groups.some(g=>g.vcards.length))throw new Error("In der Datei wurden keine Kontakte gefunden.");
+      ciPreview(groups);
+    }catch(x){err(errText(x));}
+  };
+  const pb=$("#ci-phone",modal);
+  if(pb)pb.onclick=async()=>{
+    err("");pb.querySelector("small").textContent="Lese Kontakte …";
+    try{
+      const r=await phone.exportAll();const by=new Map();
+      const AT={"com.google":"Google","com.samsung.android.coreapps.contact":"Samsung","vnd.sec.contact.phone":"Telefon","vnd.sec.contact.sim":"SIM","com.android.huawei.phone":"Telefon","com.whatsapp":"WhatsApp","org.telegram.messenger":"Telegram","com.android.exchange":"Exchange","com.microsoft.office.outlook.USER_ACCOUNT":"Outlook"};
+      for(const x of (r&&r.list)||[]){
+        if(/whatsapp|telegram|signal|threema|viber/i.test(x.type))continue;
+        const label=(AT[x.type]||(x.type?x.type.split(".").pop():"Telefon"))+(x.account&&!/^(phone|sim|vnd\.)/i.test(x.account)?" · "+x.account:"");
+        if(!by.has(label))by.set(label,[]);
+        by.get(label).push(...splitVcards(x.vcf));
+      }
+      if(!by.size)throw new Error("Auf dem Handy wurden keine Kontakte gefunden.");
+      ciPreview([...by].map(([name,vcards])=>({name,vcards})));
+    }catch(x){pb.querySelector("small").textContent="z. B. dein Google-Konto, Samsung oder SIM";err(/DENIED/.test(x&&x.code||"")||/Berechtigung/.test(errText(x))?"Tagwerk darf die Kontakte nicht lesen – in den Android-Einstellungen unter Apps → Tagwerk → Berechtigungen erlauben.":errText(x));}
+  };
+  $("#ci-online",modal).onclick=()=>{
+    err("");
+    step.innerHTML=`<div class="group"><label class="row"><span>Anbieter</span><select id="ci-prov">${CT_PROVIDERS.map(([u,n],i)=>`<option value="${i}">${esc(n)}</option>`).join("")}</select></label>
+      <label class="row" id="ci-urlrow"><span>Adresse</span><input id="ci-url" placeholder="https://…" autocapitalize="none" autocomplete="off"></label>
+      <label class="row"><span>Benutzer</span><input id="ci-user" autocapitalize="none" autocomplete="username"></label>
+      <label class="row"><span>Passwort</span><input id="ci-pass" type="password" autocomplete="current-password"></label></div>
+      <p class="hint" id="ci-phint">Die Zugangsdaten werden nur für diesen Import benutzt und nicht gespeichert.</p>
+      <div class="choice"><button type="button" id="ci-load" class="primary">Kontakte laden</button></div>`;
+    const prov=$("#ci-prov",modal);
+    const ps=()=>{const [u,,h]=CT_PROVIDERS[+prov.value];$("#ci-urlrow",modal).style.display=u&&u!=="nextcloud"?"none":"";if(u&&u!=="nextcloud")$("#ci-url",modal).value=u;else if(CT_PROVIDERS.some(p=>p[0]===$("#ci-url",modal).value))$("#ci-url",modal).value="";$("#ci-phint",modal).textContent=(h?h+" ":"")+"Die Zugangsdaten werden nur für diesen Import benutzt und nicht gespeichert.";};
+    prov.onchange=ps;ps();
+    $("#ci-load",modal).onclick=async()=>{
+      err("");const b=$("#ci-load",modal);const url=$("#ci-url",modal).value.trim(),user=$("#ci-user",modal).value.trim(),pass=$("#ci-pass",modal).value;
+      if(!url||!user||!pass){err("Bitte Adresse, Benutzer und Passwort eingeben.");return;}
+      b.disabled=true;b.textContent="Verbinde …";
+      try{
+        const groups=await DavCal.remoteContacts(url,user,pass,n=>{b.textContent="Lade „"+n+"“ …";});
+        groups.forEach(g=>{g.vcards=g.vcards.flatMap(splitVcards);});
+        if(!groups.some(g=>g.vcards.length))throw new Error("In diesem Konto wurden keine Kontakte gefunden.");
+        ciPreview(groups);
+      }catch(x){b.disabled=false;b.textContent="Kontakte laden";err(errText(x));}
+    };
+  };
+  function ciPreview(groups){
+    const have=new Set(),uids=new Set();
+    for(const c of ctAll()){have.add(ctKey(c));if(c.uid)uids.add(c.uid);}
+    const items=[];
+    groups.forEach((g,gi)=>g.vcards.forEach(v=>{const c=parseVcf(v);const dup=uids.has(c.uid)||have.has(ctKey(c));items.push({g:gi,v,c,dup});}));
+    const seen=new Set();for(const it of items){const k=ctKey(it.c);if(seen.has(k))it.dup=true;else seen.add(k);}
+    step.innerHTML=`<div class="group">${groups.map((g,gi)=>{const n=items.filter(x=>x.g===gi).length,d=items.filter(x=>x.g===gi&&x.dup).length;return `<label class="row"><span><b>${esc(g.name)}</b><br><small style="color:var(--muted)">${n} ${n===1?"Kontakt":"Kontakte"}${d?` · ${d} schon vorhanden`:""}</small></span><input type="checkbox" class="switch" data-g="${gi}" ${n?"checked":"disabled"}></label>`;}).join("")}</div>
+      ${books.length>1?`<div class="group"><label class="row"><span>Ziel</span><select id="ci-book">${books.map(b=>`<option value="${esc(b.href)}">${esc(b.name)}</option>`).join("")}</select></label></div>`:""}
+      <div class="group"><label class="row"><span>Doppelte überspringen</span><input type="checkbox" class="switch" id="ci-skip" checked></label></div>
+      <p class="hint" id="ci-sum"></p>
+      <div class="choice"><button type="button" id="ci-go" class="primary">Importieren</button></div>`;
+    const sel=()=>{const on=new Set([...step.querySelectorAll("[data-g]")].filter(x=>x.checked).map(x=>+x.dataset.g));const skip=$("#ci-skip",modal).checked;return items.filter(x=>on.has(x.g)&&!(skip&&x.dup));};
+    const sum=()=>{const n=sel().length;$("#ci-sum",modal).textContent=n?`${n} ${n===1?"Kontakt wird":"Kontakte werden"} ${books.length>1?"in das gewählte Adressbuch":"in „"+books[0].name+"“"} kopiert.`:"Nichts zu importieren.";$("#ci-go",modal).disabled=!n;};
+    step.addEventListener("change",sum);sum();
+    $("#ci-go",modal).onclick=async()=>{
+      const list=sel(),book=($("#ci-book",modal)||{}).value||books[0].href;
+      const go=$("#ci-go",modal);go.disabled=true;
+      let ok=0,fail=0,lastErr="";
+      const safe=u=>/^[A-Za-z0-9._@-]{1,120}$/.test(u)?u:uid();
+      let i=0;
+      const worker=async()=>{while(i<list.length){const it=list[i++];
+        const href=book.replace(/\/?$/,"/")+encodeURIComponent(safe(it.c.uid))+".vcf";
+        try{const etag=await DavCal.putContact(href,it.v,"",true);C.items.push({href,etag,book,vcf:it.v});ok++;}
+        catch(e){if(/inzwischen|412/.test(errText(e))){try{const h2=book.replace(/\/?$/,"/")+uid()+".vcf";const etag=await DavCal.putContact(h2,it.v,"",true);C.items.push({href:h2,etag,book,vcf:it.v});ok++;}catch(e2){fail++;lastErr=errText(e2);}}else{fail++;lastErr=errText(e);}}
+        go.textContent=`Importiere … ${ok+fail}/${list.length}`;}};
+      await Promise.all([worker(),worker(),worker(),worker()]);
+      ctStore();closeModal();render();
+      toast(`${ok} ${ok===1?"Kontakt":"Kontakte"} importiert`+(fail?` · ${fail} fehlgeschlagen (${lastErr})`:""));
+    };
+  }
+}
 function ctWithAddress(){return ctAll().filter(c=>c.adrs.some(a=>a.street||a.city)).sort((a,b)=>ctSortKey(a).localeCompare(ctSortKey(b),"de"));}
 
 /* ---------- Wetter (Open-Meteo, ohne Konto) ---------- */
@@ -4732,6 +4951,7 @@ document.addEventListener("click",e=>{
     case "nnew":openNoteEditor(null);break;
     case "copen":openContact(el.dataset.id);break;
     case "csync":ctSync(true);break;
+    case "cimport":openContactImport();break;
     case "nopen":openNoteEditor(el.dataset.id);break;
     case "notesync":openNotesSync();break;
     case "ttab":state.taskTab=el.dataset.tab;render();break;
